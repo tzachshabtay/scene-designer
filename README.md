@@ -9,6 +9,26 @@ In-game scene design tooling for TypeScript 2D games. The project mirrors the `a
 
 The scene manifest is JSON-first. A scene contains layers, each layer contains behavior instances, objects, areas, and platforms. Objects and platforms reference graphic assets from an `@ai-game-assets/core` manifest. Tile maps reference first-class AI `tileset` assets through an engine-neutral semantic tile catalog.
 
+## Installation
+
+Install the engine-neutral manifest and designer packages:
+
+```bash
+npm install @scene-designer/core @scene-designer/designer @ai-game-assets/core
+```
+
+For Phaser projects, install the adapter and its peer dependencies:
+
+```bash
+npm install @scene-designer/phaser @ai-game-assets/core @ai-game-assets/phaser phaser
+```
+
+Add the local manifest server as a development dependency when you want promotion and persistence during development:
+
+```bash
+npm install --save-dev @scene-designer/dev
+```
+
 ## Behavior Inheritance
 
 Behavior instance overrides are partial: every omitted field continues to inherit from the behavior definition. When changing a behavior default, preserve any existing resolved value that should not change by writing it into those instances first.
@@ -99,3 +119,7 @@ npm run build
 ```
 
 This builds all packages, generates the demo modules from JSON manifests, and builds the Vite demo.
+
+## Releases
+
+The **Release npm packages** GitHub Actions workflow publishes all four packages at one shared version, then creates the matching Git tag and GitHub release. Select a major, minor, or patch increment when manually dispatching the workflow.

@@ -32,8 +32,8 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22.14.0
-          cache: npm
           registry-url: https://registry.npmjs.org
+          package-manager-cache: false
 
       - name: Use npm 11 for trusted publishing
         run: npm install -g npm@^11.5.1
@@ -237,6 +237,10 @@ jobs:
 
             if (!fileNames.has('package.json')) {
               throw new Error(`${pkg.name} package.json is missing from tarball`);
+            }
+
+            if (!fileNames.has('README.md') || !fileNames.has('LICENSE')) {
+              throw new Error(`${pkg.name} README or LICENSE is missing from tarball`);
             }
 
             if (!fileNames.has('dist/index.js') || !fileNames.has('dist/index.d.ts')) {

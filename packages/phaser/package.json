@@ -3,7 +3,13 @@
   "version": "0.1.0",
   "description": "Phaser adapter and canvas editor for scene-designer.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tzachshabtay/scene-designer.git",
+    "directory": "packages/phaser"
+  },
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -15,6 +21,9 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -b",
     "test": "npm run build && node --test test/*.test.mjs",

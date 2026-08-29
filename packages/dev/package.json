@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Local development server and manifest builder for scene-designer.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tzachshabtay/scene-designer.git",
+    "directory": "packages/dev"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -18,6 +23,9 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc --noEmit"
