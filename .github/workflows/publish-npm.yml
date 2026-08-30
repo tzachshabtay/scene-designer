@@ -172,7 +172,8 @@ jobs:
             --workspace @scene-designer/designer \
             --workspace @scene-designer/dev \
             --workspace @scene-designer/phaser \
-            --no-git-tag-version
+            --no-git-tag-version \
+            --workspaces-update=false
 
       - name: Set published dependency versions
         shell: bash
