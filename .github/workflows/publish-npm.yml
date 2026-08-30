@@ -261,6 +261,10 @@ jobs:
                   throw new Error(`${pkg.name} depends on ${dependency} ${dependencyVersion}, expected ${version}`);
                 }
               }
+
+              if (pkg.slug === 'dev' && packageJson.bin?.['scene-designer-dev'] !== 'dist/cli.js') {
+                throw new Error(`${pkg.name} has an invalid scene-designer-dev executable path`);
+              }
             }
           }
 

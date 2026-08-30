@@ -12,7 +12,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "scene-designer-dev": "./dist/cli.js"
+    "scene-designer-dev": "dist/cli.js"
   },
   "exports": {
     ".": {
