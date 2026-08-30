@@ -145,7 +145,7 @@ export function createSceneObjects(
   const created: CreatedSceneObject[] = [];
   const baseDepth = options.depth ?? 0;
   const layerDepthStep = options.layerDepthStep ?? 100;
-  const manifest = options.manifest ?? { schemaVersion: 1, scenes: { [scene.id]: scene } } satisfies SceneDesignerManifest;
+  const manifest = options.manifest ?? { schemaVersion: 2, scenes: { [scene.id]: scene } } satisfies SceneDesignerManifest;
 
   scene.layers.forEach((layer, layerIndex) => {
     if (!layer.visible) return;

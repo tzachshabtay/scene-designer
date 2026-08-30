@@ -5,14 +5,14 @@ import type {
   ResolvedSceneTile,
   SceneArea,
   SceneAreaDefaults,
-  SceneBehaviorAreaLikeAttribute,
-  SceneBehaviorAreaAttribute,
-  SceneBehaviorAttribute,
-  SceneBehaviorAttributeOverride,
-  SceneBehaviorDefinition,
-  SceneBehaviorInstance,
-  SceneBehaviorObjectAttribute,
-  SceneBehaviorPlatformAttribute,
+  ScenePrefabAreaLikeAttribute,
+  ScenePrefabAreaAttribute,
+  ScenePrefabAttribute,
+  ScenePrefabAttributeOverride,
+  ScenePrefabDefinition,
+  ScenePrefabInstance,
+  ScenePrefabObjectAttribute,
+  ScenePrefabPlatformAttribute,
   SceneDesignerConfig,
   SceneDefinition,
   SceneDesignerManifest,
@@ -30,7 +30,7 @@ import type {
   SceneTileSetDefinition
 } from "./types.js";
 
-const behaviorAttributeSeparator = "::";
+const prefabAttributeSeparator = "::";
 interface TileMapCellIndexCache {
   index: Map<string, SceneTileMapCell>;
   snapshot: Array<{
@@ -52,7 +52,7 @@ export function defineScene(scene: SceneDefinition): SceneDefinition {
 
 export function defineScenes(scenes: Record<string, SceneDefinition>): SceneDesignerManifest {
   const manifest: SceneDesignerManifest = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     scenes
   };
   assertSceneManifest(manifest);
@@ -65,7 +65,7 @@ export function defineSceneManifest(manifest: SceneDesignerManifest): SceneDesig
 }
 
 export function assertSceneManifest(manifest: SceneDesignerManifest): void {
-  if (manifest.schemaVersion !== 1) {
+  if (manifest.schemaVersion !== 2) {
     throw new Error(`Unsupported scene designer manifest schema: ${manifest.schemaVersion}`);
   }
 
@@ -80,12 +80,12 @@ export function assertSceneManifest(manifest: SceneDesignerManifest): void {
     assertTileSet(tileSet, `manifest.tileSets.${tileSetId}`);
   }
 
-  for (const [behaviorId, behavior] of Object.entries(manifest.behaviors ?? {})) {
-    if (behaviorId !== behavior.id) {
-      throw new Error(`Behavior key "${behaviorId}" does not match behavior id "${behavior.id}".`);
+  for (const [prefabId, prefab] of Object.entries(manifest.prefabs ?? {})) {
+    if (prefabId !== prefab.id) {
+      throw new Error(`Prefab key "${prefabId}" does not match prefab id "${prefab.id}".`);
     }
 
-    assertBehavior(behavior);
+    assertPrefab(prefab);
   }
 
   for (const [sceneId, scene] of Object.entries(manifest.scenes)) {
@@ -96,7 +96,7 @@ export function assertSceneManifest(manifest: SceneDesignerManifest): void {
     assertScene(scene);
   }
 
-  assertBehaviorInstanceReferences(manifest);
+  assertPrefabInstanceReferences(manifest);
   assertTileMapReferences(manifest);
 }
 
@@ -131,7 +131,7 @@ function assertTileDefinition(tile: SceneTileDefinition, label: string, frameCou
 
 function assertTileMapReferences(manifest: SceneDesignerManifest): void {
   const assertPlatformReference = (platform: ScenePlatform, label: string): void => {
-    // Behavior instances may replace an entire paint/vertex value. Validate the
+    // Prefab instances may replace an entire paint/vertex value. Validate the
     // resolved platform as a whole, not only its tile-set references.
     assertPlatformDefaults(platform, label);
     if (platform.paint.mode !== "tilemap") return;
@@ -163,10 +163,10 @@ function assertTileMapReferences(manifest: SceneDesignerManifest): void {
     }
   };
 
-  for (const [behaviorId, behavior] of Object.entries(manifest.behaviors ?? {})) {
-    for (const attribute of behavior.attributes) {
+  for (const [prefabId, prefab] of Object.entries(manifest.prefabs ?? {})) {
+    for (const attribute of prefab.attributes) {
       if (attribute.kind === "platform") {
-        assertPlatformReference(attribute.platform as ScenePlatform, `manifest.behaviors.${behaviorId}.${attribute.id}.platform`);
+        assertPlatformReference(attribute.platform as ScenePlatform, `manifest.prefabs.${prefabId}.${attribute.id}.platform`);
       }
     }
   }
@@ -244,11 +244,11 @@ export function assertLayer(layer: SceneLayer, label: string): void {
 
   const objectIds = new Set<string>();
   const areaIds = new Set<string>();
-  const behaviorInstanceIds = new Set<string>();
+  const prefabInstanceIds = new Set<string>();
 
-  for (const [index, instance] of (layer.behaviors ?? []).entries()) {
-    assertBehaviorInstance(instance, `${label}.behaviors.${index}`);
-    assertUnique(behaviorInstanceIds, instance.id, `${label}.behaviors.${index}.id`);
+  for (const [index, instance] of (layer.prefabs ?? []).entries()) {
+    assertPrefabInstance(instance, `${label}.prefabs.${index}`);
+    assertUnique(prefabInstanceIds, instance.id, `${label}.prefabs.${index}.id`);
   }
 
   for (const [index, object] of layer.objects.entries()) {
@@ -267,18 +267,18 @@ export function assertLayer(layer: SceneLayer, label: string): void {
   }
 }
 
-export function assertBehavior(behavior: SceneBehaviorDefinition, label = behavior.id): void {
-  assertNonEmpty(behavior.id, `${label}.id`);
-  assertNonEmpty(behavior.name, `${label}.name`);
+export function assertPrefab(prefab: ScenePrefabDefinition, label = prefab.id): void {
+  assertNonEmpty(prefab.id, `${label}.id`);
+  assertNonEmpty(prefab.name, `${label}.name`);
 
   const attributeIds = new Set<string>();
-  for (const [index, attribute] of behavior.attributes.entries()) {
-    assertBehaviorAttribute(attribute, `${label}.attributes.${index}`);
+  for (const [index, attribute] of prefab.attributes.entries()) {
+    assertPrefabAttribute(attribute, `${label}.attributes.${index}`);
     assertUnique(attributeIds, attribute.id, `${label}.attributes.${index}.id`);
   }
 }
 
-export function assertBehaviorAttribute(attribute: SceneBehaviorAttribute, label = attribute.id): void {
+export function assertPrefabAttribute(attribute: ScenePrefabAttribute, label = attribute.id): void {
   assertNonEmpty(attribute.id, `${label}.id`);
   assertNonEmpty(attribute.name, `${label}.name`);
 
@@ -315,9 +315,9 @@ export function assertBehaviorAttribute(attribute: SceneBehaviorAttribute, label
   }
 }
 
-export function assertBehaviorInstance(instance: SceneBehaviorInstance, label = instance.id): void {
+export function assertPrefabInstance(instance: ScenePrefabInstance, label = instance.id): void {
   assertNonEmpty(instance.id, `${label}.id`);
-  assertNonEmpty(instance.behaviorId, `${label}.behaviorId`);
+  assertNonEmpty(instance.prefabId, `${label}.prefabId`);
   assertBoolean(instance.visible, `${label}.visible`);
   assertBoolean(instance.locked, `${label}.locked`);
   if (
@@ -328,24 +328,24 @@ export function assertBehaviorInstance(instance: SceneBehaviorInstance, label = 
   }
 }
 
-function assertBehaviorInstanceReferences(manifest: SceneDesignerManifest): void {
+function assertPrefabInstanceReferences(manifest: SceneDesignerManifest): void {
   for (const [sceneId, scene] of Object.entries(manifest.scenes)) {
     for (const [layerIndex, layer] of scene.layers.entries()) {
-      for (const [instanceIndex, instance] of (layer.behaviors ?? []).entries()) {
-        const instanceLabel = `manifest.scenes.${sceneId}.layers.${layerIndex}.behaviors.${instanceIndex}`;
-        const behavior = manifest.behaviors?.[instance.behaviorId];
-        if (!behavior) {
+      for (const [instanceIndex, instance] of (layer.prefabs ?? []).entries()) {
+        const instanceLabel = `manifest.scenes.${sceneId}.layers.${layerIndex}.prefabs.${instanceIndex}`;
+        const prefab = manifest.prefabs?.[instance.prefabId];
+        if (!prefab) {
           throw new Error(
-            `${instanceLabel}.behaviorId references unknown behavior "${instance.behaviorId}".`
+            `${instanceLabel}.prefabId references unknown prefab "${instance.prefabId}".`
           );
         }
 
         for (const [attributeId, override] of Object.entries(instance.overrides ?? {})) {
-          const attribute = behavior.attributes.find((candidate) => candidate.id === attributeId);
+          const attribute = prefab.attributes.find((candidate) => candidate.id === attributeId);
           const overrideLabel = `${instanceLabel}.overrides.${attributeId}`;
           if (!attribute) {
             throw new Error(
-              `${overrideLabel} references unknown attribute "${attributeId}" on behavior "${behavior.id}".`
+              `${overrideLabel} references unknown attribute "${attributeId}" on prefab "${prefab.id}".`
             );
           }
           if (!override || typeof override !== "object" || Array.isArray(override)) {
@@ -374,7 +374,7 @@ function assertBehaviorInstanceReferences(manifest: SceneDesignerManifest): void
             }, overrideLabel);
           } else {
             const numberOverride = override as { value?: number };
-            assertBehaviorAttribute({
+            assertPrefabAttribute({
               ...attribute,
               number: {
                 ...attribute.number,
@@ -527,11 +527,11 @@ export function resolveSceneObject(
       return { scene, layer, object };
     }
 
-    const behaviorObject = resolveLayerBehaviorObjects(manifest, layer)
+    const prefabObject = resolveLayerPrefabObjects(manifest, layer)
       .find((candidate) => candidate.object.id === objectId);
 
-    if (behaviorObject) {
-      return { scene, layer, ...behaviorObject };
+    if (prefabObject) {
+      return { scene, layer, ...prefabObject };
     }
   }
 
@@ -552,11 +552,11 @@ export function resolveSceneArea(
       return { scene, layer, area };
     }
 
-    const behaviorArea = resolveLayerBehaviorAreas(manifest, layer)
+    const prefabArea = resolveLayerPrefabAreas(manifest, layer)
       .find((candidate) => candidate.area.id === areaId);
 
-    if (behaviorArea) {
-      return { scene, layer, ...behaviorArea };
+    if (prefabArea) {
+      return { scene, layer, ...prefabArea };
     }
   }
 
@@ -578,11 +578,11 @@ export function resolveScenePlatform(
       return { scene, layer, platform };
     }
 
-    const behaviorPlatform = resolveLayerBehaviorPlatforms(manifest, layer)
+    const prefabPlatform = resolveLayerPrefabPlatforms(manifest, layer)
       .find((candidate) => candidate.platform.id === platformId);
 
-    if (behaviorPlatform) {
-      return { scene, layer, ...behaviorPlatform };
+    if (prefabPlatform) {
+      return { scene, layer, ...prefabPlatform };
     }
   }
 
@@ -593,12 +593,12 @@ export function cloneSceneManifest(manifest: SceneDesignerManifest): SceneDesign
   return structuredClone(manifest);
 }
 
-export function behaviorAttributeId(instanceId: string, attributeId: string): string {
-  return `${instanceId}${behaviorAttributeSeparator}${attributeId}`;
+export function prefabAttributeId(instanceId: string, attributeId: string): string {
+  return `${instanceId}${prefabAttributeSeparator}${attributeId}`;
 }
 
-export function behaviorInstanceIdFromAttributeId(id: string): string | undefined {
-  const index = id.indexOf(behaviorAttributeSeparator);
+export function prefabInstanceIdFromAttributeId(id: string): string | undefined {
+  const index = id.indexOf(prefabAttributeSeparator);
   return index === -1 ? undefined : id.slice(0, index);
 }
 
@@ -789,7 +789,7 @@ export function sceneLayerObjects(
 ): SceneObject[] {
   return [
     ...layer.objects,
-    ...resolveLayerBehaviorObjects(manifest, layer).map((resolved) => resolved.object)
+    ...resolveLayerPrefabObjects(manifest, layer).map((resolved) => resolved.object)
   ];
 }
 
@@ -799,7 +799,7 @@ export function sceneLayerAreas(
 ): SceneArea[] {
   return [
     ...layer.areas,
-    ...resolveLayerBehaviorAreas(manifest, layer).map((resolved) => resolved.area)
+    ...resolveLayerPrefabAreas(manifest, layer).map((resolved) => resolved.area)
   ];
 }
 
@@ -809,40 +809,40 @@ export function sceneLayerPlatforms(
 ): ScenePlatform[] {
   return [
     ...layer.areas.filter(isScenePlatform),
-    ...resolveLayerBehaviorPlatforms(manifest, layer).map((resolved) => resolved.platform)
+    ...resolveLayerPrefabPlatforms(manifest, layer).map((resolved) => resolved.platform)
   ];
 }
 
-export function resolveLayerBehaviorObjects(
+export function resolveLayerPrefabObjects(
   manifest: SceneDesignerManifest,
   layer: SceneLayer
 ): Array<Omit<ResolvedSceneObject, "scene" | "layer"> & {
-  behavior: SceneBehaviorDefinition;
-  behaviorInstance: SceneBehaviorInstance;
-  behaviorAttribute: SceneBehaviorObjectAttribute;
+  prefab: ScenePrefabDefinition;
+  prefabInstance: ScenePrefabInstance;
+  prefabAttribute: ScenePrefabObjectAttribute;
 }> {
   const resolved: Array<Omit<ResolvedSceneObject, "scene" | "layer"> & {
-    behavior: SceneBehaviorDefinition;
-    behaviorInstance: SceneBehaviorInstance;
-    behaviorAttribute: SceneBehaviorObjectAttribute;
+    prefab: ScenePrefabDefinition;
+    prefabInstance: ScenePrefabInstance;
+    prefabAttribute: ScenePrefabObjectAttribute;
   }> = [];
 
-  for (const instance of layer.behaviors ?? []) {
-    const behavior = manifest.behaviors?.[instance.behaviorId];
-    if (!behavior) continue;
+  for (const instance of layer.prefabs ?? []) {
+    const prefab = manifest.prefabs?.[instance.prefabId];
+    if (!prefab) continue;
 
-    for (const attribute of behavior.attributes) {
+    for (const attribute of prefab.attributes) {
       if (attribute.kind !== "object") continue;
 
       const override = instance.overrides?.[attribute.id] as Partial<SceneObjectDefaults> | undefined;
       resolved.push({
-        behavior,
-        behaviorInstance: instance,
-        behaviorAttribute: attribute,
+        prefab,
+        prefabInstance: instance,
+        prefabAttribute: attribute,
         object: {
           ...structuredClone(attribute.object),
           ...structuredClone(override ?? {}),
-          id: behaviorAttributeId(instance.id, attribute.id),
+          id: prefabAttributeId(instance.id, attribute.id),
           visible: instance.visible && (override?.visible ?? attribute.object.visible),
           locked: instance.locked || (override?.locked ?? attribute.object.locked)
         }
@@ -853,37 +853,37 @@ export function resolveLayerBehaviorObjects(
   return resolved;
 }
 
-export function resolveLayerBehaviorAreas(
+export function resolveLayerPrefabAreas(
   manifest: SceneDesignerManifest,
   layer: SceneLayer
 ): Array<Omit<ResolvedSceneArea, "scene" | "layer"> & {
-  behavior: SceneBehaviorDefinition;
-  behaviorInstance: SceneBehaviorInstance;
-  behaviorAttribute: SceneBehaviorAreaLikeAttribute;
+  prefab: ScenePrefabDefinition;
+  prefabInstance: ScenePrefabInstance;
+  prefabAttribute: ScenePrefabAreaLikeAttribute;
 }> {
   const resolved: Array<Omit<ResolvedSceneArea, "scene" | "layer"> & {
-    behavior: SceneBehaviorDefinition;
-    behaviorInstance: SceneBehaviorInstance;
-    behaviorAttribute: SceneBehaviorAreaLikeAttribute;
+    prefab: ScenePrefabDefinition;
+    prefabInstance: ScenePrefabInstance;
+    prefabAttribute: ScenePrefabAreaLikeAttribute;
   }> = [];
 
-  for (const instance of layer.behaviors ?? []) {
-    const behavior = manifest.behaviors?.[instance.behaviorId];
-    if (!behavior) continue;
+  for (const instance of layer.prefabs ?? []) {
+    const prefab = manifest.prefabs?.[instance.prefabId];
+    if (!prefab) continue;
 
-    for (const attribute of behavior.attributes) {
+    for (const attribute of prefab.attributes) {
       if (attribute.kind !== "area" && attribute.kind !== "platform") continue;
 
       const defaults = areaDefaultsForAttribute(attribute);
       const override = instance.overrides?.[attribute.id] as Partial<SceneAreaDefaults> | Partial<ScenePlatformDefaults> | undefined;
       resolved.push({
-        behavior,
-        behaviorInstance: instance,
-        behaviorAttribute: attribute,
+        prefab,
+        prefabInstance: instance,
+        prefabAttribute: attribute,
         area: {
           ...structuredClone(defaults),
           ...structuredClone(override ?? {}),
-          id: behaviorAttributeId(instance.id, attribute.id),
+          id: prefabAttributeId(instance.id, attribute.id),
           visible: instance.visible && (override?.visible ?? defaults.visible),
           locked: instance.locked || (override?.locked ?? defaults.locked),
           vertices: structuredClone(override?.vertices ?? defaults.vertices)
@@ -895,36 +895,36 @@ export function resolveLayerBehaviorAreas(
   return resolved;
 }
 
-export function resolveLayerBehaviorPlatforms(
+export function resolveLayerPrefabPlatforms(
   manifest: SceneDesignerManifest,
   layer: SceneLayer
 ): Array<Omit<ResolvedScenePlatform, "scene" | "layer"> & {
-  behavior: SceneBehaviorDefinition;
-  behaviorInstance: SceneBehaviorInstance;
-  behaviorAttribute: SceneBehaviorPlatformAttribute;
+  prefab: ScenePrefabDefinition;
+  prefabInstance: ScenePrefabInstance;
+  prefabAttribute: ScenePrefabPlatformAttribute;
 }> {
   const resolved: Array<Omit<ResolvedScenePlatform, "scene" | "layer"> & {
-    behavior: SceneBehaviorDefinition;
-    behaviorInstance: SceneBehaviorInstance;
-    behaviorAttribute: SceneBehaviorPlatformAttribute;
+    prefab: ScenePrefabDefinition;
+    prefabInstance: ScenePrefabInstance;
+    prefabAttribute: ScenePrefabPlatformAttribute;
   }> = [];
 
-  for (const instance of layer.behaviors ?? []) {
-    const behavior = manifest.behaviors?.[instance.behaviorId];
-    if (!behavior) continue;
+  for (const instance of layer.prefabs ?? []) {
+    const prefab = manifest.prefabs?.[instance.prefabId];
+    if (!prefab) continue;
 
-    for (const attribute of behavior.attributes) {
+    for (const attribute of prefab.attributes) {
       if (attribute.kind !== "platform") continue;
 
       const override = instance.overrides?.[attribute.id] as Partial<ScenePlatformDefaults> | undefined;
       resolved.push({
-        behavior,
-        behaviorInstance: instance,
-        behaviorAttribute: attribute,
+        prefab,
+        prefabInstance: instance,
+        prefabAttribute: attribute,
         platform: {
           ...structuredClone(attribute.platform),
           ...structuredClone(override ?? {}),
-          id: behaviorAttributeId(instance.id, attribute.id),
+          id: prefabAttributeId(instance.id, attribute.id),
           visible: instance.visible && (override?.visible ?? attribute.platform.visible),
           locked: instance.locked || (override?.locked ?? attribute.platform.locked),
           vertices: structuredClone(override?.vertices ?? attribute.platform.vertices),
@@ -937,36 +937,36 @@ export function resolveLayerBehaviorPlatforms(
   return resolved;
 }
 
-export function ensureBehaviorOverride(
-  instance: SceneBehaviorInstance,
+export function ensurePrefabOverride(
+  instance: ScenePrefabInstance,
   attributeId: string
-): SceneBehaviorAttributeOverride {
+): ScenePrefabAttributeOverride {
   instance.overrides ??= {};
   instance.overrides[attributeId] ??= {};
   return instance.overrides[attributeId];
 }
 
-export function resolveBehaviorNumber(
+export function resolvePrefabNumber(
   manifest: SceneDesignerManifest,
-  behaviorId: string,
+  prefabId: string,
   attributeId: string,
-  instance?: SceneBehaviorInstance
+  instance?: ScenePrefabInstance
 ): number {
-  const behavior = manifest.behaviors?.[behaviorId];
-  const attribute = behavior?.attributes.find((candidate) => (
+  const prefab = manifest.prefabs?.[prefabId];
+  const attribute = prefab?.attributes.find((candidate) => (
     candidate.id === attributeId && candidate.kind === "number"
   ));
   if (!attribute || attribute.kind !== "number") {
-    throw new Error(`Unknown number attribute "${behaviorId}.${attributeId}".`);
+    throw new Error(`Unknown number attribute "${prefabId}.${attributeId}".`);
   }
 
-  const override = instance?.behaviorId === behaviorId
+  const override = instance?.prefabId === prefabId
     ? instance.overrides?.[attributeId] as { value?: number } | undefined
     : undefined;
   return override?.value ?? attribute.number.value;
 }
 
-function areaDefaultsForAttribute(attribute: SceneBehaviorAreaLikeAttribute): SceneAreaDefaults | ScenePlatformDefaults {
+function areaDefaultsForAttribute(attribute: ScenePrefabAreaLikeAttribute): SceneAreaDefaults | ScenePlatformDefaults {
   return attribute.kind === "platform" ? attribute.platform : attribute.area;
 }
 

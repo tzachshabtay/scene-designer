@@ -1,12 +1,12 @@
 import type {
   SceneArea,
   SceneAreaVertex,
-  SceneBehaviorAreaAttribute,
-  SceneBehaviorDefinition,
-  SceneBehaviorInstance,
-  SceneBehaviorNumberAttribute,
-  SceneBehaviorObjectAttribute,
-  SceneBehaviorPlatformAttribute,
+  ScenePrefabAreaAttribute,
+  ScenePrefabDefinition,
+  ScenePrefabInstance,
+  ScenePrefabNumberAttribute,
+  ScenePrefabObjectAttribute,
+  ScenePrefabPlatformAttribute,
   SceneDefinition,
   SceneLayer,
   SceneObject,
@@ -56,15 +56,15 @@ export type CreateTileMapCellInput = {
   properties?: Record<string, SceneTileProperty>;
 };
 
-export type CreateBehaviorInput = {
+export type CreatePrefabInput = {
   id?: string;
   name?: string;
-  attributes?: SceneBehaviorDefinition["attributes"];
+  attributes?: ScenePrefabDefinition["attributes"];
 };
 
-export type CreateBehaviorInstanceInput = Partial<Omit<SceneBehaviorInstance, "id" | "overrides">> & {
+export type CreatePrefabInstanceInput = Partial<Omit<ScenePrefabInstance, "id" | "overrides">> & {
   id?: string;
-  overrides?: SceneBehaviorInstance["overrides"];
+  overrides?: ScenePrefabInstance["overrides"];
 };
 
 export function createScene(input: CreateSceneInput = {}): SceneDefinition {
@@ -83,7 +83,7 @@ export function createLayer(input: CreateLayerInput = {}): SceneLayer {
     name: input.name ?? "Layer",
     visible: true,
     locked: false,
-    behaviors: [],
+    prefabs: [],
     objects: [],
     areas: []
   };
@@ -152,18 +152,18 @@ export function createTileMapCell(input: CreateTileMapCellInput): SceneTileMapCe
   };
 }
 
-export function createBehavior(input: CreateBehaviorInput = {}): SceneBehaviorDefinition {
+export function createPrefab(input: CreatePrefabInput = {}): ScenePrefabDefinition {
   return {
-    id: input.id ?? uniqueId("behavior"),
-    name: input.name ?? "Behavior",
+    id: input.id ?? uniqueId("prefab"),
+    name: input.name ?? "Prefab",
     attributes: input.attributes ? input.attributes.map((attribute) => structuredClone(attribute)) : []
   };
 }
 
-export function createBehaviorInstance(input: CreateBehaviorInstanceInput & { behaviorId: string }): SceneBehaviorInstance {
+export function createPrefabInstance(input: CreatePrefabInstanceInput & { prefabId: string }): ScenePrefabInstance {
   return {
-    id: input.id ?? uniqueId("behavior-instance"),
-    behaviorId: input.behaviorId,
+    id: input.id ?? uniqueId("prefab-instance"),
+    prefabId: input.prefabId,
     name: input.name,
     visible: input.visible ?? true,
     locked: input.locked ?? false,
@@ -171,36 +171,36 @@ export function createBehaviorInstance(input: CreateBehaviorInstanceInput & { be
   };
 }
 
-export function createBehaviorObjectAttribute(
-  input: Omit<SceneBehaviorObjectAttribute, "kind">
-): SceneBehaviorObjectAttribute {
+export function createPrefabObjectAttribute(
+  input: Omit<ScenePrefabObjectAttribute, "kind">
+): ScenePrefabObjectAttribute {
   return {
     ...structuredClone(input),
     kind: "object"
   };
 }
 
-export function createBehaviorAreaAttribute(
-  input: Omit<SceneBehaviorAreaAttribute, "kind">
-): SceneBehaviorAreaAttribute {
+export function createPrefabAreaAttribute(
+  input: Omit<ScenePrefabAreaAttribute, "kind">
+): ScenePrefabAreaAttribute {
   return {
     ...structuredClone(input),
     kind: "area"
   };
 }
 
-export function createBehaviorPlatformAttribute(
-  input: Omit<SceneBehaviorPlatformAttribute, "kind">
-): SceneBehaviorPlatformAttribute {
+export function createPrefabPlatformAttribute(
+  input: Omit<ScenePrefabPlatformAttribute, "kind">
+): ScenePrefabPlatformAttribute {
   return {
     ...structuredClone(input),
     kind: "platform"
   };
 }
 
-export function createBehaviorNumberAttribute(
-  input: Omit<SceneBehaviorNumberAttribute, "kind">
-): SceneBehaviorNumberAttribute {
+export function createPrefabNumberAttribute(
+  input: Omit<ScenePrefabNumberAttribute, "kind">
+): ScenePrefabNumberAttribute {
   return {
     ...structuredClone(input),
     kind: "number"

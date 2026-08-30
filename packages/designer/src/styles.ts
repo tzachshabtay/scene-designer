@@ -72,7 +72,7 @@ export function ensureSceneDesignerStyles(): void {
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
 }
 .scene-designer[data-open="scenes"] .scene-designer__panel[data-panel="scenes"],
-.scene-designer[data-open="behaviors"] .scene-designer__panel[data-panel="behaviors"] { display: block; }
+.scene-designer[data-open="prefabs"] .scene-designer__panel[data-panel="prefabs"] { display: block; }
 .scene-designer__header,
 .scene-designer__section,
 .scene-designer__editor {

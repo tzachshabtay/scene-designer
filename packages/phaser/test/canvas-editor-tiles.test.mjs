@@ -87,7 +87,7 @@ test("tile selection handles remain actionable and locked upper tiles block lowe
     }
   };
   const manifest = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     tileSets: {
       house: {
         id: "house",
@@ -111,7 +111,7 @@ test("tile selection handles remain actionable and locked upper tiles block lowe
           name: "Interior",
           visible: true,
           locked: false,
-          behaviors: [],
+          prefabs: [],
           objects: [],
           areas: [platform]
         }]
@@ -243,7 +243,7 @@ test("tile selection handles remain actionable and locked upper tiles block lowe
       name: "Locked",
       visible: true,
       locked: false,
-      behaviors: [],
+      prefabs: [],
       objects: [],
       areas: [lockedPlatform]
     });

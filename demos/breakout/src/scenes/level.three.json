@@ -11,10 +11,10 @@
       "locked": true,
       "objects": [],
       "areas": [],
-      "behaviors": [
+      "prefabs": [
         {
           "id": "bg-3",
-          "behaviorId": "background",
+          "prefabId": "background",
           "visible": true,
           "locked": true,
           "overrides": {
@@ -33,10 +33,10 @@
       "locked": false,
       "objects": [],
       "areas": [],
-      "behaviors": [
+      "prefabs": [
         {
           "id": "l3-b01",
-          "behaviorId": "double-brick",
+          "prefabId": "double-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -48,7 +48,7 @@
         },
         {
           "id": "l3-b02",
-          "behaviorId": "double-brick",
+          "prefabId": "double-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -60,7 +60,7 @@
         },
         {
           "id": "l3-b03",
-          "behaviorId": "double-brick",
+          "prefabId": "double-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -72,7 +72,7 @@
         },
         {
           "id": "l3-b04",
-          "behaviorId": "double-brick",
+          "prefabId": "double-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -84,7 +84,7 @@
         },
         {
           "id": "l3-b05",
-          "behaviorId": "double-brick",
+          "prefabId": "double-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -96,7 +96,7 @@
         },
         {
           "id": "l3-b06",
-          "behaviorId": "double-brick",
+          "prefabId": "double-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -108,7 +108,7 @@
         },
         {
           "id": "l3-b07",
-          "behaviorId": "single-brick",
+          "prefabId": "single-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -121,7 +121,7 @@
         },
         {
           "id": "l3-b08",
-          "behaviorId": "single-brick",
+          "prefabId": "single-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -134,7 +134,7 @@
         },
         {
           "id": "l3-b09",
-          "behaviorId": "single-brick",
+          "prefabId": "single-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -147,7 +147,7 @@
         },
         {
           "id": "l3-b10",
-          "behaviorId": "single-brick",
+          "prefabId": "single-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -160,7 +160,7 @@
         },
         {
           "id": "l3-b11",
-          "behaviorId": "single-brick",
+          "prefabId": "single-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -173,7 +173,7 @@
         },
         {
           "id": "l3-b12",
-          "behaviorId": "single-brick",
+          "prefabId": "single-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -186,7 +186,7 @@
         },
         {
           "id": "l3-b13",
-          "behaviorId": "single-brick",
+          "prefabId": "single-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -199,7 +199,7 @@
         },
         {
           "id": "l3-b14",
-          "behaviorId": "single-brick",
+          "prefabId": "single-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -212,7 +212,7 @@
         },
         {
           "id": "l3-b15",
-          "behaviorId": "single-brick",
+          "prefabId": "single-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -225,7 +225,7 @@
         },
         {
           "id": "l3-b16",
-          "behaviorId": "single-brick",
+          "prefabId": "single-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -238,7 +238,7 @@
         },
         {
           "id": "l3-b17",
-          "behaviorId": "single-brick",
+          "prefabId": "single-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -251,7 +251,7 @@
         },
         {
           "id": "l3-b18",
-          "behaviorId": "single-brick",
+          "prefabId": "single-brick",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -271,10 +271,10 @@
       "locked": false,
       "objects": [],
       "areas": [],
-      "behaviors": [
+      "prefabs": [
         {
           "id": "l3-wall-shield",
-          "behaviorId": "wall",
+          "prefabId": "wall",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -317,10 +317,10 @@
       "name": "Actors",
       "visible": true,
       "locked": false,
-      "behaviors": [
+      "prefabs": [
         {
           "id": "l3-paddle",
-          "behaviorId": "paddle",
+          "prefabId": "paddle",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -332,7 +332,7 @@
         },
         {
           "id": "l3-ball",
-          "behaviorId": "ball",
+          "prefabId": "ball",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -353,10 +353,10 @@
       "locked": false,
       "objects": [],
       "areas": [],
-      "behaviors": [
+      "prefabs": [
         {
           "id": "l3-enemy-spawn-left",
-          "behaviorId": "spawn-area",
+          "prefabId": "spawn-area",
           "visible": true,
           "locked": false,
           "overrides": {
@@ -397,7 +397,7 @@
         },
         {
           "id": "l3-enemy-spawn-right",
-          "behaviorId": "spawn-area",
+          "prefabId": "spawn-area",
           "visible": true,
           "locked": false,
           "overrides": {

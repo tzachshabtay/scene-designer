@@ -7,15 +7,15 @@ const manifestDir = path.join(demoRoot, "src/scenes");
 const moduleOut = path.join(demoRoot, "src/scenes.ts");
 const scenes = {};
 const scenePaths = {};
-let behaviors;
+let prefabs;
 let designer;
 let tileSets;
 
 for (const filePath of await jsonFiles(manifestDir)) {
   const relativePath = path.relative(manifestDir, filePath);
   const value = JSON.parse(await readFile(filePath, "utf8"));
-  if (relativePath === "behaviors.json") {
-    behaviors = value;
+  if (relativePath === "prefabs.json") {
+    prefabs = value;
   } else if (relativePath === "designer.json") {
     designer = value;
   } else if (relativePath === "tilesets.json") {
@@ -32,7 +32,7 @@ await writeFile(moduleOut, [
   "import { defineSceneManifest, type SceneDesignerManifest } from \"@scene-designer/core\";",
   "",
   "export const scenes = defineSceneManifest(",
-  `${JSON.stringify({ schemaVersion: 1, designer, scenes, behaviors, tileSets, scenePaths }, null, 2)} as unknown as SceneDesignerManifest`,
+  `${JSON.stringify({ schemaVersion: 2, designer, scenes, prefabs, tileSets, scenePaths }, null, 2)} as unknown as SceneDesignerManifest`,
   ");",
   ""
 ].join("\n"));

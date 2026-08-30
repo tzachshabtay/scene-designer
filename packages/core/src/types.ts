@@ -1,8 +1,8 @@
 export type SceneDesignerManifest = {
-  schemaVersion: 1;
+  schemaVersion: 2;
   designer?: SceneDesignerConfig;
   scenes: Record<string, SceneDefinition>;
-  behaviors?: Record<string, SceneBehaviorDefinition>;
+  prefabs?: Record<string, ScenePrefabDefinition>;
   tileSets?: Record<string, SceneTileSetDefinition>;
   scenePaths?: Record<string, string[]>;
 };
@@ -46,51 +46,51 @@ export type SceneDesignerMouseConfig = {
 
 export type SceneDesignerShortcutModifier = "shift" | "ctrl" | "meta" | "alt";
 
-export type SceneBehaviorDefinition = {
+export type ScenePrefabDefinition = {
   id: string;
   name: string;
-  attributes: SceneBehaviorAttribute[];
+  attributes: ScenePrefabAttribute[];
 };
 
-export type SceneBehaviorAttribute =
-  | SceneBehaviorObjectAttribute
-  | SceneBehaviorAreaAttribute
-  | SceneBehaviorPlatformAttribute
-  | SceneBehaviorNumberAttribute;
+export type ScenePrefabAttribute =
+  | ScenePrefabObjectAttribute
+  | ScenePrefabAreaAttribute
+  | ScenePrefabPlatformAttribute
+  | ScenePrefabNumberAttribute;
 
-export type SceneBehaviorAreaLikeAttribute =
-  | SceneBehaviorAreaAttribute
-  | SceneBehaviorPlatformAttribute;
+export type ScenePrefabAreaLikeAttribute =
+  | ScenePrefabAreaAttribute
+  | ScenePrefabPlatformAttribute;
 
-export type SceneBehaviorObjectAttribute = {
+export type ScenePrefabObjectAttribute = {
   id: string;
   name: string;
   kind: "object";
   object: SceneObjectDefaults;
 };
 
-export type SceneBehaviorAreaAttribute = {
+export type ScenePrefabAreaAttribute = {
   id: string;
   name: string;
   kind: "area";
   area: SceneAreaDefaults;
 };
 
-export type SceneBehaviorPlatformAttribute = {
+export type ScenePrefabPlatformAttribute = {
   id: string;
   name: string;
   kind: "platform";
   platform: ScenePlatformDefaults;
 };
 
-export type SceneBehaviorNumberAttribute = {
+export type ScenePrefabNumberAttribute = {
   id: string;
   name: string;
   kind: "number";
-  number: SceneBehaviorNumberDefaults;
+  number: ScenePrefabNumberDefaults;
 };
 
-export type SceneBehaviorNumberDefaults = {
+export type ScenePrefabNumberDefaults = {
   value: number;
   min?: number;
   max?: number;
@@ -112,27 +112,27 @@ export type SceneLayer = {
   name: string;
   visible: boolean;
   locked: boolean;
-  behaviors?: SceneBehaviorInstance[];
+  prefabs?: ScenePrefabInstance[];
   objects: SceneObject[];
   areas: SceneArea[];
 };
 
-export type SceneBehaviorInstance = {
+export type ScenePrefabInstance = {
   id: string;
-  behaviorId: string;
+  prefabId: string;
   name?: string;
   visible: boolean;
   locked: boolean;
-  overrides?: Record<string, SceneBehaviorAttributeOverride>;
+  overrides?: Record<string, ScenePrefabAttributeOverride>;
 };
 
-export type SceneBehaviorAttributeOverride = (
+export type ScenePrefabAttributeOverride = (
   | Partial<SceneObjectDefaults>
   | Partial<SceneAreaDefaults>
   | Partial<ScenePlatformDefaults>
   | { value?: number }
 ) & {
-  /** @deprecated Persisted legacy value; derived behavior-instance ids win. */
+  /** @deprecated Persisted legacy value; derived prefab-instance ids win. */
   id?: string;
 };
 
@@ -246,10 +246,10 @@ export type SceneAreaCurve = {
 export type SceneSelection =
   | { type: "scene"; sceneId: string }
   | { type: "layer"; sceneId: string; layerId: string }
-  | { type: "behavior"; sceneId: string; layerId: string; instanceId: string }
-  | { type: "behavior-definition"; behaviorId: string }
-  | { type: "behavior-area"; behaviorId: string; attributeId: string }
-  | { type: "behavior-vertex"; behaviorId: string; attributeId: string; vertexId: string }
+  | { type: "prefab"; sceneId: string; layerId: string; instanceId: string }
+  | { type: "prefab-definition"; prefabId: string }
+  | { type: "prefab-area"; prefabId: string; attributeId: string }
+  | { type: "prefab-vertex"; prefabId: string; attributeId: string; vertexId: string }
   | { type: "object"; sceneId: string; layerId: string; objectId: string }
   | { type: "objects"; sceneId: string; objectIds: string[] }
   | { type: "area"; sceneId: string; layerId: string; areaId: string }
@@ -260,27 +260,27 @@ export type ResolvedSceneObject = {
   scene: SceneDefinition;
   layer: SceneLayer;
   object: SceneObject;
-  behavior?: SceneBehaviorDefinition;
-  behaviorInstance?: SceneBehaviorInstance;
-  behaviorAttribute?: SceneBehaviorObjectAttribute;
+  prefab?: ScenePrefabDefinition;
+  prefabInstance?: ScenePrefabInstance;
+  prefabAttribute?: ScenePrefabObjectAttribute;
 };
 
 export type ResolvedSceneArea = {
   scene: SceneDefinition;
   layer: SceneLayer;
   area: SceneArea;
-  behavior?: SceneBehaviorDefinition;
-  behaviorInstance?: SceneBehaviorInstance;
-  behaviorAttribute?: SceneBehaviorAreaLikeAttribute;
+  prefab?: ScenePrefabDefinition;
+  prefabInstance?: ScenePrefabInstance;
+  prefabAttribute?: ScenePrefabAreaLikeAttribute;
 };
 
 export type ResolvedScenePlatform = {
   scene: SceneDefinition;
   layer: SceneLayer;
   platform: ScenePlatform;
-  behavior?: SceneBehaviorDefinition;
-  behaviorInstance?: SceneBehaviorInstance;
-  behaviorAttribute?: SceneBehaviorPlatformAttribute;
+  prefab?: ScenePrefabDefinition;
+  prefabInstance?: ScenePrefabInstance;
+  prefabAttribute?: ScenePrefabPlatformAttribute;
 };
 
 export type ResolvedSceneTile = {

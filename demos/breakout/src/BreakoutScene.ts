@@ -14,9 +14,9 @@ import {
   type AiAudioPlaybackSettings
 } from "@ai-game-assets/core";
 import {
-  behaviorInstanceIdFromAttributeId,
+  prefabInstanceIdFromAttributeId,
   getScene,
-  resolveBehaviorNumber,
+  resolvePrefabNumber,
   sceneAreas,
   sceneObjects,
   scenePlatforms,
@@ -409,8 +409,8 @@ export class BreakoutScene extends Phaser.Scene {
     }
 
     const paddleDefinition = levelObjects.find((object) => object.tag === paddleTag);
-    const paddleInstanceId = paddleDefinition ? behaviorInstanceIdFromAttributeId(paddleDefinition.id) : undefined;
-    this.paddleKeyboardSpeed = this.behaviorNumber(
+    const paddleInstanceId = paddleDefinition ? prefabInstanceIdFromAttributeId(paddleDefinition.id) : undefined;
+    this.paddleKeyboardSpeed = this.prefabNumber(
       "paddle",
       "keyboard-speed",
       defaultPaddleKeyboardSpeed,
@@ -438,16 +438,16 @@ export class BreakoutScene extends Phaser.Scene {
     this.levelObjects.push(this.paddle);
 
     const ballDefinition = levelObjects.find((object) => object.tag === ballTag);
-    const ballInstanceId = ballDefinition ? behaviorInstanceIdFromAttributeId(ballDefinition.id) : undefined;
-    this.ballLaunchSpeed = this.behaviorNumber("ball", "launch-speed", defaultBallLaunchSpeed, ballInstanceId);
-    this.ballCollisionAccelerationPercent = this.behaviorNumber(
+    const ballInstanceId = ballDefinition ? prefabInstanceIdFromAttributeId(ballDefinition.id) : undefined;
+    this.ballLaunchSpeed = this.prefabNumber("ball", "launch-speed", defaultBallLaunchSpeed, ballInstanceId);
+    this.ballCollisionAccelerationPercent = this.prefabNumber(
       "ball",
       "collision-acceleration",
       defaultBallCollisionAccelerationPercent,
       ballInstanceId
     );
-    this.ballMinimumSpeed = this.behaviorNumber("ball", "minimum-speed", defaultBallMinimumSpeed, ballInstanceId);
-    this.ballMaximumSpeed = this.behaviorNumber("ball", "maximum-speed", defaultBallMaximumSpeed, ballInstanceId);
+    this.ballMinimumSpeed = this.prefabNumber("ball", "minimum-speed", defaultBallMinimumSpeed, ballInstanceId);
+    this.ballMaximumSpeed = this.prefabNumber("ball", "maximum-speed", defaultBallMaximumSpeed, ballInstanceId);
     const ballAssetId = ballDefinition?.assetId ?? "ball.core";
     this.ball = this.physics.add.image(ballDefinition?.x ?? 400, ballDefinition?.y ?? 520, this.textureForAsset(ballAssetId));
     this.ball.setData("assetId", ballAssetId);
@@ -1117,8 +1117,8 @@ export class BreakoutScene extends Phaser.Scene {
     const area = Phaser.Utils.Array.GetRandom(areas);
     if (!area) return defaultEnemySpawnIntervalSeconds;
 
-    const instanceId = behaviorInstanceIdFromAttributeId(area.id);
-    const interval = this.behaviorNumber(
+    const instanceId = prefabInstanceIdFromAttributeId(area.id);
+    const interval = this.prefabNumber(
       "spawn-area",
       "spawn-interval",
       defaultEnemySpawnIntervalSeconds,
@@ -1127,7 +1127,7 @@ export class BreakoutScene extends Phaser.Scene {
     if (this.gameplayPaused || this.enemies.countActive(true) >= maxActiveEnemies) return interval;
 
     const point = randomPointInArea(area);
-    const snakeChance = this.behaviorNumber("spawn-area", "snake-chance", 50, instanceId);
+    const snakeChance = this.prefabNumber("spawn-area", "snake-chance", 50, instanceId);
     const assetId = Math.random() * 100 < snakeChance ? snakeAssetId : monkeyAssetId;
     const idleAssetId = this.linkedAnimationAssetId(assetId, "idle");
     const enemy = this.physics.add.sprite(point.x, point.y, this.textureForAsset(idleAssetId));
@@ -1136,40 +1136,40 @@ export class BreakoutScene extends Phaser.Scene {
     enemy.setData("spawning", true);
     enemy.setDepth(900);
     if (assetId === monkeyAssetId) {
-      enemy.setData("movementSpeedX", this.randomBehaviorNumberRange(
+      enemy.setData("movementSpeedX", this.randomPrefabNumberRange(
         "monkey",
         "minimum-x-speed",
         "maximum-x-speed",
         defaultMonkeyHavocSpeed
       ));
-      enemy.setData("movementSpeedY", this.randomBehaviorNumberRange(
+      enemy.setData("movementSpeedY", this.randomPrefabNumberRange(
         "monkey",
         "minimum-y-speed",
         "maximum-y-speed",
         defaultMonkeyVerticalSpeed
       ));
-      enemy.setData("minimumThrowInterval", this.behaviorNumber(
+      enemy.setData("minimumThrowInterval", this.prefabNumber(
         "monkey",
         "minimum-throw-interval",
         defaultMonkeyMinimumThrowIntervalSeconds
       ));
-      enemy.setData("maximumThrowInterval", this.behaviorNumber(
+      enemy.setData("maximumThrowInterval", this.prefabNumber(
         "monkey",
         "maximum-throw-interval",
         defaultMonkeyMaximumThrowIntervalSeconds
       ));
-      enemy.setData("bananaSpeed", this.behaviorNumber("monkey", "banana-speed", defaultBananaSpeed));
+      enemy.setData("bananaSpeed", this.prefabNumber("monkey", "banana-speed", defaultBananaSpeed));
       enemy.setData("spawnY", Phaser.Math.Clamp(point.y, 42, monkeyMaximumY - 40));
       enemy.setData("phase", Phaser.Math.FloatBetween(0, Math.PI * 2));
       enemy.setData("nextShotAt", this.time.now + this.monkeyThrowDelay(enemy));
     } else {
-      enemy.setData("movementSpeedX", this.randomBehaviorNumberRange(
+      enemy.setData("movementSpeedX", this.randomPrefabNumberRange(
         "snake",
         "minimum-x-speed",
         "maximum-x-speed",
         defaultSnakeSpeed
       ));
-      enemy.setData("movementSpeedY", this.randomBehaviorNumberRange(
+      enemy.setData("movementSpeedY", this.randomPrefabNumberRange(
         "snake",
         "minimum-y-speed",
         "maximum-y-speed",
@@ -1213,8 +1213,8 @@ export class BreakoutScene extends Phaser.Scene {
     ) && area.closed);
     const area = Phaser.Utils.Array.GetRandom(areas);
     if (!area) return defaultPowerUpSpawnIntervalSeconds;
-    const instanceId = behaviorInstanceIdFromAttributeId(area.id);
-    const interval = this.behaviorNumber(
+    const instanceId = prefabInstanceIdFromAttributeId(area.id);
+    const interval = this.prefabNumber(
       "spawn-area",
       "power-up-spawn-interval",
       defaultPowerUpSpawnIntervalSeconds,
@@ -1262,32 +1262,32 @@ export class BreakoutScene extends Phaser.Scene {
     this.ball.setVelocity(direction.x, direction.y);
   }
 
-  private behaviorNumber(
-    behaviorId: string,
+  private prefabNumber(
+    prefabId: string,
     attributeId: string,
     fallback: number,
     instanceId?: string
   ): number {
     const level = this.sceneManifest.scenes[this.currentSceneId];
-    const instances = level?.layers.flatMap((layer) => layer.behaviors ?? []) ?? [];
+    const instances = level?.layers.flatMap((layer) => layer.prefabs ?? []) ?? [];
     const instance = instanceId
       ? instances.find((candidate) => candidate.id === instanceId)
-      : instances.find((candidate) => candidate.behaviorId === behaviorId);
+      : instances.find((candidate) => candidate.prefabId === prefabId);
     try {
-      return resolveBehaviorNumber(this.sceneManifest, behaviorId, attributeId, instance);
+      return resolvePrefabNumber(this.sceneManifest, prefabId, attributeId, instance);
     } catch {
       return fallback;
     }
   }
 
-  private randomBehaviorNumberRange(
-    behaviorId: string,
+  private randomPrefabNumberRange(
+    prefabId: string,
     minimumAttributeId: string,
     maximumAttributeId: string,
     fallback: number
   ): number {
-    const minimum = this.behaviorNumber(behaviorId, minimumAttributeId, fallback);
-    const maximum = this.behaviorNumber(behaviorId, maximumAttributeId, fallback);
+    const minimum = this.prefabNumber(prefabId, minimumAttributeId, fallback);
+    const maximum = this.prefabNumber(prefabId, maximumAttributeId, fallback);
     return Phaser.Math.FloatBetween(Math.min(minimum, maximum), Math.max(minimum, maximum));
   }
 

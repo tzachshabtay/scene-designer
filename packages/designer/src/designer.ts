@@ -7,14 +7,14 @@ import {
   cloneSceneManifest,
   createArea,
   createAreaVertex,
-  createBehaviorInstance,
+  createPrefabInstance,
   createLayer,
   createObject,
   createScene,
   duplicateObject,
-  ensureBehaviorOverride,
-  behaviorAttributeId,
-  behaviorInstanceIdFromAttributeId,
+  ensurePrefabOverride,
+  prefabAttributeId,
+  prefabInstanceIdFromAttributeId,
   getScene,
   resolveSceneArea,
   resolveSceneObject,
@@ -24,10 +24,10 @@ import {
   type ResolvedSceneObject,
   type SceneArea,
   type SceneAreaDefaults,
-  type SceneBehaviorAreaLikeAttribute,
-  type SceneBehaviorDefinition,
-  type SceneBehaviorInstance,
-  type SceneBehaviorNumberDefaults,
+  type ScenePrefabAreaLikeAttribute,
+  type ScenePrefabDefinition,
+  type ScenePrefabInstance,
+  type ScenePrefabNumberDefaults,
   type SceneObjectDefaults,
   type SceneDefinition,
   type SceneDesignerManifest,
@@ -74,7 +74,7 @@ export type SceneDesignerMode =
   | "tile-erase"
   | "tile-pick"
   | "tile-select";
-export type SceneDesignerOpenView = "scenes" | "behaviors" | false;
+export type SceneDesignerOpenView = "scenes" | "prefabs" | false;
 
 export type SceneDesigner = {
   root: HTMLDivElement;
@@ -84,7 +84,7 @@ export type SceneDesigner = {
   destroy(): void;
   getManifest(): SceneDesignerManifest;
   getSceneId(): string;
-  getSelectedBehaviorId(): string;
+  getSelectedPrefabId(): string;
   getOpenView(): SceneDesignerOpenView;
   getSelection(): SceneSelection | undefined;
   getMode(): SceneDesignerMode;
@@ -127,16 +127,16 @@ export type SceneDesignerAreaUpdate = Partial<SceneArea | ScenePlatform>;
 type Elements = {
   root: HTMLDivElement;
   toggle: HTMLButtonElement;
-  behaviorToggle: HTMLButtonElement;
+  prefabToggle: HTMLButtonElement;
   panel: HTMLDivElement;
-  behaviorPanel: HTMLDivElement;
+  prefabPanel: HTMLDivElement;
   sceneTitle: HTMLDivElement;
-  behaviorTitle: HTMLDivElement;
+  prefabTitle: HTMLDivElement;
   sceneSelect: HTMLSelectElement;
-  behaviorSelect: HTMLSelectElement;
+  prefabSelect: HTMLSelectElement;
   layerList: HTMLDivElement;
   editor: HTMLDivElement;
-  behaviorEditor: HTMLDivElement;
+  prefabEditor: HTMLDivElement;
   status: HTMLDivElement;
 };
 
@@ -152,7 +152,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
   let selectedSceneId = options.defaultSceneId && manifest.scenes[options.defaultSceneId]
     ? options.defaultSceneId
     : Object.keys(manifest.scenes)[0];
-  let selectedBehaviorId = Object.keys(manifest.behaviors ?? {})[0] ?? "";
+  let selectedPrefabId = Object.keys(manifest.prefabs ?? {})[0] ?? "";
   let selection: SceneSelection | undefined = selectedSceneId
     ? { type: "scene", sceneId: selectedSceneId }
     : undefined;
@@ -174,6 +174,9 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
   }
 
   const elements = createElements(options.title ?? "Scenes");
+  const hasPrefabs = Object.keys(manifest.prefabs ?? {}).length > 0;
+  elements.prefabToggle.hidden = !hasPrefabs;
+  elements.prefabPanel.hidden = !hasPrefabs;
   const mount = options.mount ?? document.body;
   mount.append(elements.root);
   const sceneDockPanel = registerInGameDesignerPanel({
@@ -186,19 +189,19 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     ariaLabel: "Toggle scene designer",
     onOpenChange: syncDockOpenState
   });
-  const behaviorDockPanel = registerInGameDesignerPanel({
-    id: "scene-designer.behaviors",
-    label: "Behaviors",
-    panel: elements.behaviorPanel,
-    dragHandle: elements.behaviorTitle,
-    button: elements.behaviorToggle,
+  const prefabDockPanel = hasPrefabs ? registerInGameDesignerPanel({
+    id: "scene-designer.prefabs",
+    label: "Prefabs",
+    panel: elements.prefabPanel,
+    dragHandle: elements.prefabTitle,
+    button: elements.prefabToggle,
     order: 30,
-    ariaLabel: "Toggle behavior designer",
+    ariaLabel: "Toggle prefab designer",
     onOpenChange(isOpen) {
       syncDockOpenState();
-      if (isOpen) selectBehaviorDefinition(selectedBehaviorId);
+      if (isOpen) selectPrefabDefinition(selectedPrefabId);
     }
-  });
+  }) : undefined;
 
   const api: SceneDesigner = {
     root: elements.root,
@@ -214,7 +217,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     destroy() {
       window.removeEventListener("keydown", onKeyDown, true);
       sceneDockPanel.destroy();
-      behaviorDockPanel.destroy();
+      prefabDockPanel?.destroy();
       elements.root.remove();
     },
     getManifest() {
@@ -223,8 +226,8 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     getSceneId() {
       return selectedSceneId;
     },
-    getSelectedBehaviorId() {
-      return selectedBehaviorId;
+    getSelectedPrefabId() {
+      return selectedPrefabId;
     },
     getOpenView() {
       return openView();
@@ -250,11 +253,11 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       if (!manifest.scenes[selectedSceneId]) {
         selectedSceneId = Object.keys(manifest.scenes)[0] ?? "";
       }
-      selectedBehaviorId = Object.keys(manifest.behaviors ?? {})[0] ?? "";
+      selectedPrefabId = Object.keys(manifest.prefabs ?? {})[0] ?? "";
       selection = selectedSceneId ? { type: "scene", sceneId: selectedSceneId } : undefined;
       normalizeActiveTile();
       render();
-      renderBehaviors();
+      renderPrefabs();
       emitChange();
       emitSelection();
     },
@@ -262,11 +265,11 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       selection = nextSelection;
       const sceneId = sceneIdFromSelection(nextSelection);
       if (sceneId) selectedSceneId = sceneId;
-      const behaviorId = behaviorIdFromSelection(nextSelection);
-      if (behaviorId) selectedBehaviorId = behaviorId;
+      const prefabId = prefabIdFromSelection(nextSelection);
+      if (prefabId) selectedPrefabId = prefabId;
       mode = nextSelection?.type === "area"
         || nextSelection?.type === "tiles"
-        || nextSelection?.type === "behavior-area"
+        || nextSelection?.type === "prefab-area"
         ? mode
         : "select";
       normalizeActiveTile();
@@ -281,7 +284,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       activeTileSetId = tileSetId;
       activeTileId = tileId;
       renderEditor();
-      renderBehaviors();
+      renderPrefabs();
     },
     setActiveTileId(tileId) {
       const currentTileSet = activeTileSetId ? manifest.tileSets?.[activeTileSetId] : undefined;
@@ -295,7 +298,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       if (mode === nextMode) return;
       mode = nextMode;
       renderEditor();
-      renderBehaviors();
+      renderPrefabs();
       options.onModeChange?.(mode);
     },
     updateObject(objectId, patch, editOptions) {
@@ -313,16 +316,16 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     },
     updateArea(areaId, patch, editOptions) {
       commit(() => {
-        const behaviorArea = findBehaviorAreaDefault(areaId);
-        if (behaviorArea) {
-          Object.assign(areaDefaultsForAttribute(behaviorArea.attribute), withoutId(patch));
+        const prefabArea = findPrefabAreaDefault(areaId);
+        if (prefabArea) {
+          Object.assign(areaDefaultsForAttribute(prefabArea.attribute), withoutId(patch));
           return;
         }
 
         const resolved = findArea(areaId);
-        if (resolved.behaviorInstance && resolved.behaviorAttribute) {
+        if (resolved.prefabInstance && resolved.prefabAttribute) {
           Object.assign(
-            ensureBehaviorOverride(resolved.behaviorInstance, resolved.behaviorAttribute.id),
+            ensurePrefabOverride(resolved.prefabInstance, resolved.prefabAttribute.id),
             withoutId(patch)
           );
         } else {
@@ -376,22 +379,22 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       commit(() => {
         const resolved = findObject(objectId);
         const duplicated = duplicateObject(resolved.object);
-        if (resolved.behaviorInstance && resolved.behaviorAttribute) {
-          const duplicatedInstance = structuredClone(resolved.behaviorInstance);
-          duplicatedInstance.id = uniqueBehaviorInstanceId(resolved.layer, resolved.behaviorInstance.id);
-          duplicatedInstance.name = uniqueBehaviorInstanceName(resolved.scene, resolved.behavior?.name ?? "Behavior");
-          const override = ensureBehaviorOverride(duplicatedInstance, resolved.behaviorAttribute.id) as Partial<SceneObjectDefaults>;
+        if (resolved.prefabInstance && resolved.prefabAttribute) {
+          const duplicatedInstance = structuredClone(resolved.prefabInstance);
+          duplicatedInstance.id = uniquePrefabInstanceId(resolved.layer, resolved.prefabInstance.id);
+          duplicatedInstance.name = uniquePrefabInstanceName(resolved.scene, resolved.prefab?.name ?? "Prefab");
+          const override = ensurePrefabOverride(duplicatedInstance, resolved.prefabAttribute.id) as Partial<SceneObjectDefaults>;
           Object.assign(override, {
             x: duplicated.x,
             y: duplicated.y
           });
-          resolved.layer.behaviors ??= [];
-          resolved.layer.behaviors.push(duplicatedInstance);
+          resolved.layer.prefabs ??= [];
+          resolved.layer.prefabs.push(duplicatedInstance);
           selection = {
             type: "object",
             sceneId: selectedSceneId,
             layerId: resolved.layer.id,
-            objectId: behaviorAttributeId(duplicatedInstance.id, resolved.behaviorAttribute.id)
+            objectId: prefabAttributeId(duplicatedInstance.id, resolved.prefabAttribute.id)
           };
           return;
         }
@@ -443,24 +446,24 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       const areaIds = currentSelection.type === "area" ? [currentSelection.areaId] : [];
 
       commit(() => {
-        const behaviorInstanceIds = new Set<string>();
+        const prefabInstanceIds = new Set<string>();
         const directObjectIds = new Set<string>();
         const directAreaIds = new Set<string>();
 
         for (const objectId of objectIds) {
           const resolved = findObject(objectId);
-          if (resolved.behaviorInstance) behaviorInstanceIds.add(resolved.behaviorInstance.id);
+          if (resolved.prefabInstance) prefabInstanceIds.add(resolved.prefabInstance.id);
           else directObjectIds.add(resolved.object.id);
         }
         for (const areaId of areaIds) {
           const resolved = findArea(areaId);
-          if (resolved.behaviorInstance) behaviorInstanceIds.add(resolved.behaviorInstance.id);
+          if (resolved.prefabInstance) prefabInstanceIds.add(resolved.prefabInstance.id);
           else directAreaIds.add(resolved.area.id);
         }
 
         const scene = getScene(manifest, selectedSceneId);
         for (const layer of scene.layers) {
-          layer.behaviors = (layer.behaviors ?? []).filter((instance) => !behaviorInstanceIds.has(instance.id));
+          layer.prefabs = (layer.prefabs ?? []).filter((instance) => !prefabInstanceIds.has(instance.id));
           layer.objects = layer.objects.filter((object) => !directObjectIds.has(object.id));
           layer.areas = layer.areas.filter((area) => !directAreaIds.has(area.id));
         }
@@ -537,9 +540,9 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     toggle.type = "button";
     toggle.setAttribute("aria-expanded", "false");
 
-    const behaviorToggle = button("Behaviors", "scene-designer__toggle");
-    behaviorToggle.type = "button";
-    behaviorToggle.setAttribute("aria-expanded", "false");
+    const prefabToggle = button("Prefabs", "scene-designer__toggle");
+    prefabToggle.type = "button";
+    prefabToggle.setAttribute("aria-expanded", "false");
 
     const panel = document.createElement("div");
     panel.className = "scene-designer__panel";
@@ -575,29 +578,29 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
 
     panel.append(header, sceneSection, layerList, editor, status);
 
-    const behaviorPanel = document.createElement("div");
-    behaviorPanel.className = "scene-designer__panel";
-    behaviorPanel.dataset.panel = "behaviors";
+    const prefabPanel = document.createElement("div");
+    prefabPanel.className = "scene-designer__panel";
+    prefabPanel.dataset.panel = "prefabs";
 
-    const behaviorHeader = document.createElement("div");
-    behaviorHeader.className = "scene-designer__header";
-    const behaviorTitle = document.createElement("div");
-    behaviorTitle.className = "scene-designer__title";
-    behaviorTitle.textContent = "Behaviors";
-    const promoteBehaviorsButton = button("Promote all");
-    behaviorHeader.append(behaviorTitle, promoteBehaviorsButton);
+    const prefabHeader = document.createElement("div");
+    prefabHeader.className = "scene-designer__header";
+    const prefabTitle = document.createElement("div");
+    prefabTitle.className = "scene-designer__title";
+    prefabTitle.textContent = "Prefabs";
+    const promotePrefabsButton = button("Promote all");
+    prefabHeader.append(prefabTitle, promotePrefabsButton);
 
-    const behaviorSection = document.createElement("div");
-    behaviorSection.className = "scene-designer__section scene-designer__stack";
-    const behaviorSelect = document.createElement("select");
-    behaviorSelect.className = "scene-designer__select";
-    behaviorSection.append(behaviorSelect);
+    const prefabSection = document.createElement("div");
+    prefabSection.className = "scene-designer__section scene-designer__stack";
+    const prefabSelect = document.createElement("select");
+    prefabSelect.className = "scene-designer__select";
+    prefabSection.append(prefabSelect);
 
-    const behaviorEditor = document.createElement("div");
-    behaviorEditor.className = "scene-designer__editor";
+    const prefabEditor = document.createElement("div");
+    prefabEditor.className = "scene-designer__editor";
 
-    behaviorPanel.append(behaviorHeader, behaviorSection, behaviorEditor);
-    root.append(toggle, behaviorToggle, panel, behaviorPanel);
+    prefabPanel.append(prefabHeader, prefabSection, prefabEditor);
+    root.append(toggle, prefabToggle, panel, prefabPanel);
 
     newSceneButton.addEventListener("click", () => {
       commit(() => {
@@ -612,24 +615,24 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       emitSceneChange();
     });
     promoteAllButton.addEventListener("click", () => void api.promote("Promoted all scene changes."));
-    promoteBehaviorsButton.addEventListener("click", () => void api.promote("Promoted behavior changes."));
-    behaviorSelect.addEventListener("change", () => {
-      selectBehaviorDefinition(behaviorSelect.value);
+    promotePrefabsButton.addEventListener("click", () => void api.promote("Promoted prefab changes."));
+    prefabSelect.addEventListener("change", () => {
+      selectPrefabDefinition(prefabSelect.value);
     });
 
     return {
       root,
       toggle,
-      behaviorToggle,
+      prefabToggle,
       panel,
-      behaviorPanel,
+      prefabPanel,
       sceneTitle: titleElement,
-      behaviorTitle,
+      prefabTitle,
       sceneSelect,
-      behaviorSelect,
+      prefabSelect,
       layerList,
       editor,
-      behaviorEditor,
+      prefabEditor,
       status
     };
   }
@@ -638,7 +641,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     renderSceneSelect();
     renderLayers();
     renderEditor();
-    renderBehaviors();
+    renderPrefabs();
   }
 
   function renderSceneSelect(): void {
@@ -654,49 +657,49 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     elements.sceneSelect.value = selectedSceneId;
   }
 
-  function renderBehaviors(): void {
-    elements.behaviorSelect.innerHTML = "";
-    elements.behaviorEditor.innerHTML = "";
+  function renderPrefabs(): void {
+    elements.prefabSelect.innerHTML = "";
+    elements.prefabEditor.innerHTML = "";
 
-    const behaviors = behaviorDefinitions();
-    if (!behaviors.length) {
+    const prefabs = prefabDefinitions();
+    if (!prefabs.length) {
       const empty = document.createElement("div");
       empty.className = "scene-designer__empty";
-      empty.textContent = "No behaviors defined in this game manifest.";
-      elements.behaviorEditor.append(empty);
+      empty.textContent = "No prefabs defined in this game manifest.";
+      elements.prefabEditor.append(empty);
       return;
     }
 
-    if (!selectedBehaviorId || !manifest.behaviors?.[selectedBehaviorId]) {
-      selectedBehaviorId = behaviors[0].id;
+    if (!selectedPrefabId || !manifest.prefabs?.[selectedPrefabId]) {
+      selectedPrefabId = prefabs[0].id;
     }
 
-    for (const behavior of behaviors) {
+    for (const prefab of prefabs) {
       const option = document.createElement("option");
-      option.value = behavior.id;
-      option.textContent = behavior.name;
-      elements.behaviorSelect.append(option);
+      option.value = prefab.id;
+      option.textContent = prefab.name;
+      elements.prefabSelect.append(option);
     }
-    elements.behaviorSelect.value = selectedBehaviorId;
+    elements.prefabSelect.value = selectedPrefabId;
 
-    const behavior = manifest.behaviors?.[selectedBehaviorId];
-    if (!behavior) return;
+    const prefab = manifest.prefabs?.[selectedPrefabId];
+    if (!prefab) return;
 
     const stack = document.createElement("div");
     stack.className = "scene-designer__stack";
-    stack.append(labelWithInput("Name", behavior.name, (value) => {
+    stack.append(labelWithInput("Name", prefab.name, (value) => {
       commit(() => {
-        behavior.name = value.trim() || behavior.name;
+        prefab.name = value.trim() || prefab.name;
       });
     }));
-    const behaviorActions = document.createElement("div");
-    behaviorActions.className = "scene-designer__row";
-    const promoteBehavior = button("Promote");
-    behaviorActions.append(promoteBehavior);
-    promoteBehavior.addEventListener("click", () => void api.promote(`Promoted behavior "${behavior.name}".`));
-    stack.append(behaviorActions);
+    const prefabActions = document.createElement("div");
+    prefabActions.className = "scene-designer__row";
+    const promotePrefab = button("Promote");
+    prefabActions.append(promotePrefab);
+    promotePrefab.addEventListener("click", () => void api.promote(`Promoted prefab "${prefab.name}".`));
+    stack.append(prefabActions);
 
-    for (const attribute of behavior.attributes) {
+    for (const attribute of prefab.attributes) {
       const section = document.createElement("div");
       section.className = "scene-designer__attribute";
       const heading = document.createElement("div");
@@ -707,14 +710,14 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       if (isAreaLikeAttribute(attribute)) {
         const editArea = button("Edit on canvas");
         editArea.addEventListener("click", () => {
-          selectBehaviorArea(behavior.id, attribute.id);
+          selectPrefabArea(prefab.id, attribute.id);
         });
         heading.append(editArea);
       }
       section.append(heading);
 
       if (attribute.kind === "object") {
-        const object = { id: behaviorAttributeId(behavior.id, attribute.id), ...attribute.object };
+        const object = { id: prefabAttributeId(prefab.id, attribute.id), ...attribute.object };
         appendObjectPreview(section, object);
         appendObjectControls(section, object, (patch) => {
           commit(() => {
@@ -730,14 +733,14 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
         });
         section.append(browser);
       } else if (attribute.kind === "area") {
-        const area = { id: behaviorAttributeId(behavior.id, attribute.id), ...attribute.area };
+        const area = { id: prefabAttributeId(prefab.id, attribute.id), ...attribute.area };
         appendAreaControls(section, area, (patch) => {
           commit(() => {
             Object.assign(attribute.area, withoutId(patch));
           });
         });
       } else if (attribute.kind === "platform") {
-        const platform = { id: behaviorAttributeId(behavior.id, attribute.id), ...attribute.platform };
+        const platform = { id: prefabAttributeId(prefab.id, attribute.id), ...attribute.platform };
         appendPlatformControls(section, platform, (patch) => {
           commit(() => {
             Object.assign(attribute.platform, withoutId(patch));
@@ -754,7 +757,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       stack.append(section);
     }
 
-    elements.behaviorEditor.append(stack);
+    elements.prefabEditor.append(stack);
   }
 
   function renderLayers(): void {
@@ -794,10 +797,10 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     const nameInput = input(layer.name);
     const visibility = iconButton(layer.visible ? "👁" : "○", layer.visible ? "Hide layer" : "Show layer");
     const lock = iconButton(layer.locked ? "🔒" : "🔓", layer.locked ? "Unlock layer" : "Lock layer");
-    const addBehavior = behaviorDefinitions().length > 0 ? iconButton("+", "Add behavior") : undefined;
+    const addPrefab = prefabDefinitions().length > 0 ? iconButton("+", "Add prefab") : undefined;
     const remove = iconButton("×", "Remove layer", true);
     header.append(collapse, nameInput, visibility, lock);
-    if (addBehavior) header.append(addBehavior);
+    if (addPrefab) header.append(addPrefab);
     header.append(remove);
     wrapper.append(header);
 
@@ -828,8 +831,8 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       });
       if (selectionChanged) emitSelection();
     });
-    addBehavior?.addEventListener("click", () => {
-      openAddBehaviorDialog(scene, layer);
+    addPrefab?.addEventListener("click", () => {
+      openAddPrefabDialog(scene, layer);
     });
     remove.addEventListener("click", () => {
       commit(() => {
@@ -844,8 +847,8 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     const body = document.createElement("div");
     body.className = "scene-designer__layer-body";
     body.hidden = !expanded;
-    if (behaviorDefinitions().length > 0) {
-      body.append(renderBehaviorInstanceLists(scene, layer));
+    if (prefabDefinitions().length > 0) {
+      body.append(renderPrefabInstanceLists(scene, layer));
     } else {
       body.append(renderObjectList(scene, layer), renderAreaList(scene, layer));
     }
@@ -853,25 +856,25 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     return wrapper;
   }
 
-  function renderBehaviorInstanceLists(scene: SceneDefinition, layer: SceneLayer): HTMLElement {
+  function renderPrefabInstanceLists(scene: SceneDefinition, layer: SceneLayer): HTMLElement {
     const wrapper = document.createElement("div");
-    const behaviors = behaviorDefinitions();
+    const prefabs = prefabDefinitions();
     let renderedSections = 0;
 
-    for (const behavior of behaviors) {
-      const instances = (layer.behaviors ?? []).filter((instance) => instance.behaviorId === behavior.id);
+    for (const prefab of prefabs) {
+      const instances = (layer.prefabs ?? []).filter((instance) => instance.prefabId === prefab.id);
       if (!instances.length) continue;
 
       const section = document.createElement("div");
       const head = document.createElement("div");
       head.className = "scene-designer__subhead";
       const label = document.createElement("span");
-      label.textContent = behavior.name;
+      label.textContent = prefab.name;
       head.append(label);
       section.append(head);
 
       for (const instance of instances) {
-        section.append(renderBehaviorInstanceItem(scene, layer, behavior, instance));
+        section.append(renderPrefabInstanceItem(scene, layer, prefab, instance));
       }
 
       wrapper.append(section);
@@ -881,16 +884,16 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     if (renderedSections === 0) {
       const empty = document.createElement("div");
       empty.className = "scene-designer__empty";
-      empty.textContent = "No behavior instances on this layer.";
+      empty.textContent = "No prefab instances on this layer.";
       wrapper.append(empty);
     }
 
     return wrapper;
   }
 
-  function openAddBehaviorDialog(scene: SceneDefinition, layer: SceneLayer): void {
-    const behaviors = behaviorDefinitions();
-    if (!behaviors.length) return;
+  function openAddPrefabDialog(scene: SceneDefinition, layer: SceneLayer): void {
+    const prefabs = prefabDefinitions();
+    if (!prefabs.length) return;
 
     const dialog = document.createElement("dialog");
     dialog.className = "scene-designer__dialog";
@@ -900,18 +903,18 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
 
     const title = document.createElement("div");
     title.className = "scene-designer__title";
-    title.textContent = "Add Behavior";
+    title.textContent = "Add Prefab";
 
     const label = document.createElement("label");
     label.className = "scene-designer__label";
     const labelText = document.createElement("span");
-    labelText.textContent = "Behavior";
+    labelText.textContent = "Prefab";
     const select = document.createElement("select");
     select.className = "scene-designer__select";
-    for (const behavior of behaviors) {
+    for (const prefab of prefabs) {
       const option = document.createElement("option");
-      option.value = behavior.id;
-      option.textContent = behavior.name;
+      option.value = prefab.id;
+      option.textContent = prefab.name;
       select.append(option);
     }
     label.append(labelText, select);
@@ -928,10 +931,10 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     elements.root.append(dialog);
 
     dialog.addEventListener("close", () => {
-      const behavior = dialog.returnValue === "add" ? manifest.behaviors?.[select.value] : undefined;
+      const prefab = dialog.returnValue === "add" ? manifest.prefabs?.[select.value] : undefined;
       dialog.remove();
-      if (!behavior) return;
-      addBehaviorInstance(scene, layer, behavior);
+      if (!prefab) return;
+      addPrefabInstance(scene, layer, prefab);
     });
     cancel.addEventListener("click", () => {
       dialog.close("cancel");
@@ -944,15 +947,15 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     select.focus();
   }
 
-  function addBehaviorInstance(scene: SceneDefinition, layer: SceneLayer, behavior: SceneBehaviorDefinition): void {
+  function addPrefabInstance(scene: SceneDefinition, layer: SceneLayer, prefab: ScenePrefabDefinition): void {
     commit(() => {
-      const instance = createBehaviorInstance({
-        behaviorId: behavior.id,
-        name: uniqueBehaviorInstanceName(scene, behavior.name)
+      const instance = createPrefabInstance({
+        prefabId: prefab.id,
+        name: uniquePrefabInstanceName(scene, prefab.name)
       });
-      layer.behaviors ??= [];
-      layer.behaviors.push(instance);
-      const emptyAreaAttributes = behavior.attributes.filter((attribute) => (
+      layer.prefabs ??= [];
+      layer.prefabs.push(instance);
+      const emptyAreaAttributes = prefab.attributes.filter((attribute) => (
         isAreaLikeAttribute(attribute) && areaDefaultsForAttribute(attribute).vertices.length === 0
       ));
       instance.overrides ??= {};
@@ -968,12 +971,12 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
           type: "area",
           sceneId: scene.id,
           layerId: layer.id,
-          areaId: behaviorAttributeId(instance.id, emptyAreaAttribute.id)
+          areaId: prefabAttributeId(instance.id, emptyAreaAttribute.id)
         };
         mode = "area-draw";
       } else {
         selection = {
-          type: "behavior",
+          type: "prefab",
           sceneId: scene.id,
           layerId: layer.id,
           instanceId: instance.id
@@ -985,25 +988,25 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     options.onModeChange?.(mode);
   }
 
-  function renderBehaviorInstanceItem(
+  function renderPrefabInstanceItem(
     scene: SceneDefinition,
     layer: SceneLayer,
-    behavior: SceneBehaviorDefinition,
-    instance: SceneBehaviorInstance
+    prefab: ScenePrefabDefinition,
+    instance: ScenePrefabInstance
   ): HTMLElement {
     const item = document.createElement("div");
     item.className = "scene-designer__item";
     item.setAttribute("role", "button");
-    item.setAttribute("aria-selected", String(isBehaviorInstanceSelected(instance.id)));
+    item.setAttribute("aria-selected", String(isPrefabInstanceSelected(instance.id)));
     const title = document.createElement("div");
     title.className = "scene-designer__item-title";
-    title.textContent = instance.name || behavior.name;
+    title.textContent = instance.name || prefab.name;
     const visibility = iconButton(instance.visible ? "👁" : "○", instance.visible ? "Hide instance" : "Show instance");
     const lock = iconButton(instance.locked ? "🔒" : "🔓", instance.locked ? "Unlock instance" : "Lock instance");
     const remove = iconButton("×", "Remove instance", true);
     item.append(title, visibility, lock, remove);
     item.addEventListener("click", () => {
-      selection = { type: "behavior", sceneId: scene.id, layerId: layer.id, instanceId: instance.id };
+      selection = { type: "prefab", sceneId: scene.id, layerId: layer.id, instanceId: instance.id };
       mode = "select";
       render();
       emitSelection();
@@ -1024,8 +1027,8 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     remove.addEventListener("click", (event) => {
       event.stopPropagation();
       commit(() => {
-        layer.behaviors = (layer.behaviors ?? []).filter((candidate) => candidate.id !== instance.id);
-        if (selectionBelongsToBehaviorInstance(instance.id)) {
+        layer.prefabs = (layer.prefabs ?? []).filter((candidate) => candidate.id !== instance.id);
+        if (selectionBelongsToPrefabInstance(instance.id)) {
           selection = { type: "layer", sceneId: scene.id, layerId: layer.id };
         }
       });
@@ -1242,8 +1245,8 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       return;
     }
 
-    if (selection.type === "behavior") {
-      renderBehaviorInstanceEditor(findBehaviorInstance(selection.instanceId));
+    if (selection.type === "prefab") {
+      renderPrefabInstanceEditor(findPrefabInstance(selection.instanceId));
       return;
     }
 
@@ -1259,13 +1262,13 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     elements.editor.append(stack);
   }
 
-  function renderBehaviorInstanceEditor(resolved: {
+  function renderPrefabInstanceEditor(resolved: {
     scene: SceneDefinition;
     layer: SceneLayer;
-    behavior: SceneBehaviorDefinition;
-    instance: SceneBehaviorInstance;
+    prefab: ScenePrefabDefinition;
+    instance: ScenePrefabInstance;
   }): void {
-    const { scene, layer, behavior, instance } = resolved;
+    const { scene, layer, prefab, instance } = resolved;
     const stack = document.createElement("div");
     stack.className = "scene-designer__stack";
     stack.append(labelWithInput("Instance name", instance.name ?? "", (value) => {
@@ -1274,7 +1277,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       });
     }));
 
-    for (const attribute of behavior.attributes) {
+    for (const attribute of prefab.attributes) {
       const section = document.createElement("div");
       section.className = "scene-designer__attribute";
       const heading = document.createElement("div");
@@ -1290,7 +1293,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
           attribute.number,
           override?.value ?? attribute.number.value,
           (value) => commit(() => {
-            (ensureBehaviorOverride(instance, attribute.id) as { value?: number }).value = value;
+            (ensurePrefabOverride(instance, attribute.id) as { value?: number }).value = value;
           })
         ));
         section.append(clearAttributeOverrideButton(instance, attribute.id, override?.value !== undefined));
@@ -1298,7 +1301,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
         continue;
       }
 
-      const attributeId = behaviorAttributeId(instance.id, attribute.id);
+      const attributeId = prefabAttributeId(instance.id, attribute.id);
       const hasOverride = instance.overrides?.[attribute.id] !== undefined;
       if (attribute.kind === "object") {
         const object = findObject(attributeId).object;
@@ -1340,7 +1343,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     actions.className = "scene-designer__row";
     const promote = button("Promote");
     actions.append(promote);
-    promote.addEventListener("click", () => void api.promote(`Promoted "${instance.name || behavior.name}".`));
+    promote.addEventListener("click", () => void api.promote(`Promoted "${instance.name || prefab.name}".`));
     stack.append(actions);
     elements.editor.append(stack);
   }
@@ -1350,10 +1353,10 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     const stack = document.createElement("div");
     stack.className = "scene-designer__stack";
 
-    if (resolved.behavior && resolved.behaviorInstance && resolved.behaviorAttribute) {
+    if (resolved.prefab && resolved.prefabInstance && resolved.prefabAttribute) {
       const inherited = document.createElement("div");
       inherited.className = "scene-designer__empty";
-      inherited.textContent = `Inherited from ${resolved.behavior.name} / ${resolved.behaviorAttribute.name}`;
+      inherited.textContent = `Inherited from ${resolved.prefab.name} / ${resolved.prefabAttribute.name}`;
       stack.append(inherited);
     }
 
@@ -1375,11 +1378,11 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     actions.append(promote, duplicate);
     promote.addEventListener("click", () => void api.promote(`Promoted object "${object.tag || object.id}".`));
     duplicate.addEventListener("click", () => api.duplicateSelectedObject());
-    if (resolved.behaviorInstance && resolved.behaviorAttribute) {
+    if (resolved.prefabInstance && resolved.prefabAttribute) {
       actions.append(clearAttributeOverrideButton(
-        resolved.behaviorInstance,
-        resolved.behaviorAttribute.id,
-        resolved.behaviorInstance.overrides?.[resolved.behaviorAttribute.id] !== undefined
+        resolved.prefabInstance,
+        resolved.prefabAttribute.id,
+        resolved.prefabInstance.overrides?.[resolved.prefabAttribute.id] !== undefined
       ));
     }
     stack.append(actions);
@@ -1390,10 +1393,10 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     const area = resolved.area;
     const stack = document.createElement("div");
     stack.className = "scene-designer__stack";
-    if (resolved.behavior && resolved.behaviorAttribute) {
+    if (resolved.prefab && resolved.prefabAttribute) {
       const inherited = document.createElement("div");
       inherited.className = "scene-designer__empty";
-      inherited.textContent = `Inherited from ${resolved.behavior.name} / ${resolved.behaviorAttribute.name}`;
+      inherited.textContent = `Inherited from ${resolved.prefab.name} / ${resolved.prefabAttribute.name}`;
       stack.append(inherited);
     }
     stack.append(labelWithInput("Tag", area.tag, (value) => {
@@ -1430,11 +1433,11 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       setStatus("Area draw mode is active.", "info");
     });
     promote.addEventListener("click", () => void api.promote(`Promoted area "${area.tag || area.id}".`));
-    if (resolved.behaviorInstance && resolved.behaviorAttribute) {
+    if (resolved.prefabInstance && resolved.prefabAttribute) {
       actions.append(clearAttributeOverrideButton(
-        resolved.behaviorInstance,
-        resolved.behaviorAttribute.id,
-        resolved.behaviorInstance.overrides?.[resolved.behaviorAttribute.id] !== undefined
+        resolved.prefabInstance,
+        resolved.prefabAttribute.id,
+        resolved.prefabInstance.overrides?.[resolved.prefabAttribute.id] !== undefined
       ));
     }
     stack.append(actions);
@@ -1708,7 +1711,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     } else {
       const notice = document.createElement("div");
       notice.className = "scene-designer__empty";
-      notice.textContent = "Tile painting is available on behavior instances in a scene.";
+      notice.textContent = "Tile painting is available on prefab instances in a scene.";
       container.append(notice);
     }
 
@@ -1948,43 +1951,43 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       selectedSceneId = Object.keys(manifest.scenes)[0] ?? "";
     }
 
-    if (selectedBehaviorId && !manifest.behaviors?.[selectedBehaviorId]) {
-      selectedBehaviorId = Object.keys(manifest.behaviors ?? {})[0] ?? "";
+    if (selectedPrefabId && !manifest.prefabs?.[selectedPrefabId]) {
+      selectedPrefabId = Object.keys(manifest.prefabs ?? {})[0] ?? "";
     }
 
     if (!selection || !selectedSceneId) return;
-    const behaviorId = behaviorIdFromSelection(selection);
-    if (behaviorId && !manifest.behaviors?.[behaviorId]) {
-      selection = selectedBehaviorId
-        ? { type: "behavior-definition", behaviorId: selectedBehaviorId }
+    const prefabId = prefabIdFromSelection(selection);
+    if (prefabId && !manifest.prefabs?.[prefabId]) {
+      selection = selectedPrefabId
+        ? { type: "prefab-definition", prefabId: selectedPrefabId }
         : { type: "scene", sceneId: selectedSceneId };
       return;
     }
 
-    if (selection.type === "behavior-area") {
-      if (!findBehaviorAreaDefault(behaviorAttributeId(selection.behaviorId, selection.attributeId))) {
-        selection = { type: "behavior-definition", behaviorId: selection.behaviorId };
+    if (selection.type === "prefab-area") {
+      if (!findPrefabAreaDefault(prefabAttributeId(selection.prefabId, selection.attributeId))) {
+        selection = { type: "prefab-definition", prefabId: selection.prefabId };
       }
       return;
     }
 
-    const behaviorVertexSelection = selection;
-    if (behaviorVertexSelection.type === "behavior-vertex") {
-      const area = findBehaviorAreaDefault(
-        behaviorAttributeId(behaviorVertexSelection.behaviorId, behaviorVertexSelection.attributeId)
+    const prefabVertexSelection = selection;
+    if (prefabVertexSelection.type === "prefab-vertex") {
+      const area = findPrefabAreaDefault(
+        prefabAttributeId(prefabVertexSelection.prefabId, prefabVertexSelection.attributeId)
       );
       const defaults = area ? areaDefaultsForAttribute(area.attribute) : undefined;
-      if (!defaults || !defaults.vertices.some((vertex) => vertex.id === behaviorVertexSelection.vertexId)) {
+      if (!defaults || !defaults.vertices.some((vertex) => vertex.id === prefabVertexSelection.vertexId)) {
         selection = {
-          type: "behavior-area",
-          behaviorId: behaviorVertexSelection.behaviorId,
-          attributeId: behaviorVertexSelection.attributeId
+          type: "prefab-area",
+          prefabId: prefabVertexSelection.prefabId,
+          attributeId: prefabVertexSelection.attributeId
         };
       }
       return;
     }
 
-    if (selection.type === "behavior-definition") return;
+    if (selection.type === "prefab-definition") return;
 
     const sceneId = sceneIdFromSelection(selection);
     if (!sceneId) return;
@@ -2004,8 +2007,8 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
           selection = { type: "scene", sceneId: scene.id };
         }
         break;
-      case "behavior":
-        if (!scene.layers.some((layer) => (layer.behaviors ?? []).some((instance) => instance.id === currentSelection.instanceId))) {
+      case "prefab":
+        if (!scene.layers.some((layer) => (layer.prefabs ?? []).some((instance) => instance.id === currentSelection.instanceId))) {
           selection = { type: "scene", sceneId: scene.id };
         }
         break;
@@ -2077,9 +2080,9 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
 
   function applyObjectPatch(objectId: string, patch: Partial<SceneObject>): void {
     const resolved = findObject(objectId);
-    if (resolved.behaviorInstance && resolved.behaviorAttribute) {
+    if (resolved.prefabInstance && resolved.prefabAttribute) {
       Object.assign(
-        ensureBehaviorOverride(resolved.behaviorInstance, resolved.behaviorAttribute.id),
+        ensurePrefabOverride(resolved.prefabInstance, resolved.prefabAttribute.id),
         withoutId(sanitizeObjectPatch(patch))
       );
     } else {
@@ -2091,35 +2094,35 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     return resolveSceneArea(manifest, selectedSceneId, areaId);
   }
 
-  function findBehaviorInstance(instanceId: string): {
+  function findPrefabInstance(instanceId: string): {
     scene: SceneDefinition;
     layer: SceneLayer;
-    behavior: SceneBehaviorDefinition;
-    instance: SceneBehaviorInstance;
+    prefab: ScenePrefabDefinition;
+    instance: ScenePrefabInstance;
   } {
     const scene = getScene(manifest, selectedSceneId);
     for (const layer of scene.layers) {
-      const instance = (layer.behaviors ?? []).find((candidate) => candidate.id === instanceId);
-      const behavior = instance ? manifest.behaviors?.[instance.behaviorId] : undefined;
-      if (instance && behavior) return { scene, layer, behavior, instance };
+      const instance = (layer.prefabs ?? []).find((candidate) => candidate.id === instanceId);
+      const prefab = instance ? manifest.prefabs?.[instance.prefabId] : undefined;
+      if (instance && prefab) return { scene, layer, prefab, instance };
     }
-    throw new Error(`Unknown behavior instance "${instanceId}".`);
+    throw new Error(`Unknown prefab instance "${instanceId}".`);
   }
 
   function mutableAreaForEdit(areaId: string): SceneArea | SceneAreaDefaults | ScenePlatformDefaults | undefined {
-    const behaviorArea = findBehaviorAreaDefault(areaId);
-    if (behaviorArea) {
-      return areaDefaultsForAttribute(behaviorArea.attribute);
+    const prefabArea = findPrefabAreaDefault(areaId);
+    if (prefabArea) {
+      return areaDefaultsForAttribute(prefabArea.attribute);
     }
 
     const resolved = findArea(areaId);
-    if (!resolved.behaviorInstance || !resolved.behaviorAttribute) {
+    if (!resolved.prefabInstance || !resolved.prefabAttribute) {
       return resolved.area;
     }
 
-    const override = ensureBehaviorOverride(
-      resolved.behaviorInstance,
-      resolved.behaviorAttribute.id
+    const override = ensurePrefabOverride(
+      resolved.prefabInstance,
+      resolved.prefabAttribute.id
     ) as Partial<SceneAreaDefaults | ScenePlatformDefaults>;
     override.tag ??= resolved.area.tag;
     override.visible ??= resolved.area.visible;
@@ -2150,19 +2153,19 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
       findArea(areaId);
       return true;
     } catch {
-      return Boolean(findBehaviorAreaDefault(areaId));
+      return Boolean(findPrefabAreaDefault(areaId));
     }
   }
 
-  function findBehaviorAreaDefault(areaId: string): {
-    behavior: SceneBehaviorDefinition;
-    attribute: SceneBehaviorAreaLikeAttribute;
+  function findPrefabAreaDefault(areaId: string): {
+    prefab: ScenePrefabDefinition;
+    attribute: ScenePrefabAreaLikeAttribute;
   } | undefined {
-    for (const behavior of Object.values(manifest.behaviors ?? {})) {
-      for (const attribute of behavior.attributes) {
+    for (const prefab of Object.values(manifest.prefabs ?? {})) {
+      for (const attribute of prefab.attributes) {
         if (!isAreaLikeAttribute(attribute)) continue;
-        if (behaviorAttributeId(behavior.id, attribute.id) === areaId) {
-          return { behavior, attribute };
+        if (prefabAttributeId(prefab.id, attribute.id) === areaId) {
+          return { prefab, attribute };
         }
       }
     }
@@ -2186,18 +2189,18 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
   function setOpen(view: SceneDesignerOpenView): void {
     if (view === "scenes") {
       sceneDockPanel.open();
-    } else if (view === "behaviors") {
-      behaviorDockPanel.open();
+    } else if (view === "prefabs") {
+      prefabDockPanel?.open();
     } else if (sceneDockPanel.isOpen()) {
       sceneDockPanel.close();
-    } else if (behaviorDockPanel.isOpen()) {
-      behaviorDockPanel.close();
+    } else if (prefabDockPanel?.isOpen()) {
+      prefabDockPanel.close();
     }
   }
 
   function openView(): SceneDesignerOpenView {
     if (sceneDockPanel.isOpen()) return "scenes";
-    if (behaviorDockPanel.isOpen()) return "behaviors";
+    if (prefabDockPanel?.isOpen()) return "prefabs";
     return false;
   }
 
@@ -2206,7 +2209,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     const view = openView();
     elements.root.dataset.open = view === false ? "false" : view;
     elements.toggle.setAttribute("aria-expanded", String(view === "scenes"));
-    elements.behaviorToggle.setAttribute("aria-expanded", String(view === "behaviors"));
+    elements.prefabToggle.setAttribute("aria-expanded", String(view === "prefabs"));
     if (previousOpen !== (view !== false)) {
       options.onOpenChange?.(view !== false);
     }
@@ -2258,8 +2261,8 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     return candidate;
   }
 
-  function behaviorDefinitions(): SceneBehaviorDefinition[] {
-    return Object.values(manifest.behaviors ?? {}).sort((a, b) => a.name.localeCompare(b.name));
+  function prefabDefinitions(): ScenePrefabDefinition[] {
+    return Object.values(manifest.prefabs ?? {}).sort((a, b) => a.name.localeCompare(b.name));
   }
 
   function tileSetDefinitions(): SceneTileSetDefinition[] {
@@ -2282,16 +2285,16 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
   }
 
   function isAreaLikeAttribute(
-    attribute: SceneBehaviorDefinition["attributes"][number]
-  ): attribute is SceneBehaviorAreaLikeAttribute {
+    attribute: ScenePrefabDefinition["attributes"][number]
+  ): attribute is ScenePrefabAreaLikeAttribute {
     return attribute.kind === "area" || attribute.kind === "platform";
   }
 
-  function areaDefaultsForAttribute(attribute: SceneBehaviorAreaLikeAttribute): SceneAreaDefaults | ScenePlatformDefaults {
+  function areaDefaultsForAttribute(attribute: ScenePrefabAreaLikeAttribute): SceneAreaDefaults | ScenePlatformDefaults {
     return attribute.kind === "platform" ? attribute.platform : attribute.area;
   }
 
-  function attributeKindLabel(kind: SceneBehaviorDefinition["attributes"][number]["kind"]): string {
+  function attributeKindLabel(kind: ScenePrefabDefinition["attributes"][number]["kind"]): string {
     switch (kind) {
       case "object":
         return "object";
@@ -2306,11 +2309,11 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
 
   function numberControl(
     label: string,
-    defaults: SceneBehaviorNumberDefaults,
+    defaults: ScenePrefabNumberDefaults,
     value: number,
     onChange: (value: number) => void
   ): HTMLLabelElement {
-    const suffixes: Partial<Record<NonNullable<SceneBehaviorNumberDefaults["unit"]>, string>> = {
+    const suffixes: Partial<Record<NonNullable<ScenePrefabNumberDefaults["unit"]>, string>> = {
       seconds: "s",
       percent: "%",
       "pixels-per-second": "px/s",
@@ -2339,7 +2342,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
   }
 
   function clearAttributeOverrideButton(
-    instance: SceneBehaviorInstance,
+    instance: ScenePrefabInstance,
     attributeId: string,
     hasOverride: boolean
   ): HTMLButtonElement {
@@ -2369,24 +2372,24 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     return isTileEditorMode(mode) ? mode : "tile-select";
   }
 
-  function selectBehaviorDefinition(behaviorId: string): void {
-    const behavior = manifest.behaviors?.[behaviorId] ?? behaviorDefinitions()[0];
-    if (!behavior) return;
+  function selectPrefabDefinition(prefabId: string): void {
+    const prefab = manifest.prefabs?.[prefabId] ?? prefabDefinitions()[0];
+    if (!prefab) return;
 
-    selectedBehaviorId = behavior.id;
-    const firstArea = behavior.attributes.find(isAreaLikeAttribute);
+    selectedPrefabId = prefab.id;
+    const firstArea = prefab.attributes.find(isAreaLikeAttribute);
     if (firstArea) {
       const defaults = areaDefaultsForAttribute(firstArea);
       selection = {
-        type: "behavior-area",
-        behaviorId: behavior.id,
+        type: "prefab-area",
+        prefabId: prefab.id,
         attributeId: firstArea.id
       };
       mode = modeForAreaSelection(defaults);
     } else {
       selection = {
-        type: "behavior-definition",
-        behaviorId: behavior.id
+        type: "prefab-definition",
+        prefabId: prefab.id
       };
       mode = "select";
     }
@@ -2396,18 +2399,18 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     options.onModeChange?.(mode);
   }
 
-  function selectBehaviorArea(behaviorId: string, attributeId: string): void {
-    const behavior = manifest.behaviors?.[behaviorId];
-    const attribute = behavior?.attributes.find((candidate): candidate is SceneBehaviorAreaLikeAttribute => (
+  function selectPrefabArea(prefabId: string, attributeId: string): void {
+    const prefab = manifest.prefabs?.[prefabId];
+    const attribute = prefab?.attributes.find((candidate): candidate is ScenePrefabAreaLikeAttribute => (
       candidate.id === attributeId && isAreaLikeAttribute(candidate)
     ));
-    if (!behavior || !attribute) return;
+    if (!prefab || !attribute) return;
 
-    selectedBehaviorId = behaviorId;
+    selectedPrefabId = prefabId;
     const defaults = areaDefaultsForAttribute(attribute);
     selection = {
-      type: "behavior-area",
-      behaviorId,
+      type: "prefab-area",
+      prefabId,
       attributeId
     };
     mode = modeForAreaSelection(defaults);
@@ -2421,16 +2424,16 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     switch (nextSelection.type) {
       case "scene":
       case "layer":
-      case "behavior":
+      case "prefab":
       case "object":
       case "objects":
       case "area":
       case "vertex":
       case "tiles":
         return nextSelection.sceneId;
-      case "behavior-definition":
-      case "behavior-area":
-      case "behavior-vertex":
+      case "prefab-definition":
+      case "prefab-area":
+      case "prefab-vertex":
         return undefined;
     }
   }
@@ -2439,7 +2442,7 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     if (!nextSelection) return undefined;
     switch (nextSelection.type) {
       case "layer":
-      case "behavior":
+      case "prefab":
       case "object":
       case "area":
       case "vertex":
@@ -2457,23 +2460,23 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
         return layerIds.size === 1 ? [...layerIds][0] : undefined;
       }
       case "scene":
-      case "behavior-definition":
-      case "behavior-area":
-      case "behavior-vertex":
+      case "prefab-definition":
+      case "prefab-area":
+      case "prefab-vertex":
         return undefined;
     }
   }
 
-  function behaviorIdFromSelection(nextSelection: SceneSelection | undefined): string | undefined {
+  function prefabIdFromSelection(nextSelection: SceneSelection | undefined): string | undefined {
     if (!nextSelection) return undefined;
     switch (nextSelection.type) {
-      case "behavior-definition":
-      case "behavior-area":
-      case "behavior-vertex":
-        return nextSelection.behaviorId;
+      case "prefab-definition":
+      case "prefab-area":
+      case "prefab-vertex":
+        return nextSelection.prefabId;
       case "scene":
       case "layer":
-      case "behavior":
+      case "prefab":
       case "object":
       case "objects":
       case "area":
@@ -2483,8 +2486,8 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     }
   }
 
-  function uniqueBehaviorInstanceName(scene: SceneDefinition, base: string): string {
-    const names = new Set(scene.layers.flatMap((layer) => (layer.behaviors ?? []).map((instance) => instance.name)).filter(Boolean));
+  function uniquePrefabInstanceName(scene: SceneDefinition, base: string): string {
+    const names = new Set(scene.layers.flatMap((layer) => (layer.prefabs ?? []).map((instance) => instance.name)).filter(Boolean));
     let candidate = base;
     let index = 2;
     while (names.has(candidate)) {
@@ -2494,8 +2497,8 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     return candidate;
   }
 
-  function uniqueBehaviorInstanceId(layer: SceneLayer, base: string): string {
-    const ids = new Set((layer.behaviors ?? []).map((instance) => instance.id));
+  function uniquePrefabInstanceId(layer: SceneLayer, base: string): string {
+    const ids = new Set((layer.prefabs ?? []).map((instance) => instance.id));
     let candidate = `${base}-copy`;
     let index = 2;
     while (ids.has(candidate)) {
@@ -2505,8 +2508,8 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     return candidate;
   }
 
-  function isBehaviorInstanceSelected(instanceId: string): boolean {
-    return selectionBelongsToBehaviorInstance(instanceId);
+  function isPrefabInstanceSelected(instanceId: string): boolean {
+    return selectionBelongsToPrefabInstance(instanceId);
   }
 
   function isObjectSelected(objectId: string): boolean {
@@ -2529,15 +2532,15 @@ export function installSceneDesigner(options: SceneDesignerOptions): SceneDesign
     });
   }
 
-  function selectionBelongsToBehaviorInstance(instanceId: string): boolean {
+  function selectionBelongsToPrefabInstance(instanceId: string): boolean {
     if (!selection) return false;
-    if (selection.type === "behavior") return selection.instanceId === instanceId;
-    if (selection.type === "object") return behaviorInstanceIdFromAttributeId(selection.objectId) === instanceId;
+    if (selection.type === "prefab") return selection.instanceId === instanceId;
+    if (selection.type === "object") return prefabInstanceIdFromAttributeId(selection.objectId) === instanceId;
     if (selection.type === "objects") {
-      return selection.objectIds.some((objectId) => behaviorInstanceIdFromAttributeId(objectId) === instanceId);
+      return selection.objectIds.some((objectId) => prefabInstanceIdFromAttributeId(objectId) === instanceId);
     }
     if (selection.type === "area" || selection.type === "vertex" || selection.type === "tiles") {
-      return behaviorInstanceIdFromAttributeId(selection.areaId) === instanceId;
+      return prefabInstanceIdFromAttributeId(selection.areaId) === instanceId;
     }
     return false;
   }

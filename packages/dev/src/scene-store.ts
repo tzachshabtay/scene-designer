@@ -1,6 +1,6 @@
 import {
   assertSceneManifest,
-  type SceneBehaviorDefinition,
+  type ScenePrefabDefinition,
   type SceneDefinition,
   type SceneDesignerConfig,
   type SceneDesignerManifest,
@@ -76,7 +76,7 @@ export async function writeSceneManifestModule(
 export async function readSceneManifestDirectory(rootDir: string): Promise<SceneDesignerManifest> {
   const scenes: Record<string, SceneDefinition> = {};
   let designer: SceneDesignerConfig | undefined;
-  let behaviors: Record<string, SceneBehaviorDefinition> | undefined;
+  let prefabs: Record<string, ScenePrefabDefinition> | undefined;
   let tileSets: Record<string, SceneTileSetDefinition> | undefined;
   const scenePaths: Record<string, string[]> = {};
 
@@ -87,8 +87,8 @@ export async function readSceneManifestDirectory(rootDir: string): Promise<Scene
       continue;
     }
 
-    if (relativePath === "behaviors.json") {
-      behaviors = JSON.parse(await readFile(filePath, "utf8")) as Record<string, SceneBehaviorDefinition>;
+    if (relativePath === "prefabs.json") {
+      prefabs = JSON.parse(await readFile(filePath, "utf8")) as Record<string, ScenePrefabDefinition>;
       continue;
     }
 
@@ -105,10 +105,10 @@ export async function readSceneManifestDirectory(rootDir: string): Promise<Scene
   }
 
   const manifest: SceneDesignerManifest = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     designer,
     scenes,
-    behaviors,
+    prefabs,
     tileSets,
     scenePaths
   };
@@ -133,8 +133,8 @@ export async function writeSceneManifestDirectory(
     await writeFile(filePath, `${JSON.stringify(scene, null, 2)}\n`);
   }
 
-  if (manifest.behaviors && Object.keys(manifest.behaviors).length > 0) {
-    await writeFile(path.join(rootDir, "behaviors.json"), `${JSON.stringify(manifest.behaviors, null, 2)}\n`);
+  if (manifest.prefabs && Object.keys(manifest.prefabs).length > 0) {
+    await writeFile(path.join(rootDir, "prefabs.json"), `${JSON.stringify(manifest.prefabs, null, 2)}\n`);
   }
 
 

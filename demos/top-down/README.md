@@ -13,7 +13,7 @@ npm --workspace scene-designer-top-down-demo run dev
 
 Open <http://127.0.0.1:5175>. The AI asset server uses port `4087` and Scene Designer uses `4088`.
 
-Use the arrow keys or WASD to move. Pickups are persistent for the current run, and the cottage doorways transition between Scene Designer scenes. Opening the Scenes or Behaviors panel pauses player movement while the map is edited. When the live asset server is available, the Assets panel also exposes the tileset animation mixer; saved mixes are installed into the running Phaser scene and the current tile map is rerendered without a page restart.
+Use the arrow keys or WASD to move. Pickups are persistent for the current run, and the cottage doorways transition between Scene Designer scenes. Opening the Scenes panel pauses player movement while the map is edited. When the live asset server is available, the Assets panel also exposes the tileset animation mixer; saved mixes are installed into the running Phaser scene and the current tile map is rerendered without a page restart.
 
 ## Deterministic content
 

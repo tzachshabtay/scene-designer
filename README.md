@@ -7,7 +7,7 @@ In-game scene design tooling for TypeScript 2D games. The project mirrors the `a
 - `@scene-designer/phaser`: Phaser runtime helpers plus canvas selection, dragging, resizing, rotation, anchors, and area editing.
 - `@scene-designer/dev`: local manifest reader/writer, TypeScript module builder, and promotion server.
 
-The scene manifest is JSON-first. A scene contains layers, each layer contains behavior instances, objects, areas, and platforms. Objects and platforms reference graphic assets from an `@ai-game-assets/core` manifest. Tile maps reference first-class AI `tileset` assets through an engine-neutral semantic tile catalog.
+The scene manifest is JSON-first. A scene contains layers, each layer contains prefab instances, objects, areas, and platforms. Objects and platforms reference graphic assets from an `@ai-game-assets/core` manifest. Tile maps reference first-class AI `tileset` assets through an engine-neutral semantic tile catalog.
 
 ## Installation
 
@@ -29,11 +29,11 @@ Add the local manifest server as a development dependency when you want promotio
 npm install --save-dev @scene-designer/dev
 ```
 
-## Behavior Inheritance
+## Prefab Inheritance
 
-Behavior instance overrides are partial: every omitted field continues to inherit from the behavior definition. When changing a behavior default, preserve any existing resolved value that should not change by writing it into those instances first.
+Prefab instance overrides are partial: every omitted field continues to inherit from the prefab definition. When changing a prefab default, preserve any existing resolved value that should not change by writing it into those instances first.
 
-Empty area and platform attributes are a special creation case. The designer gives each new instance an explicit open, empty override while it is being drawn, then stores `closed: true` when the user closes the shape. This keeps the behavior's semantic default independent from the temporary drawing state.
+Empty area and platform attributes are a special creation case. The designer gives each new instance an explicit open, empty override while it is being drawn, then stores `closed: true` when the user closes the shape. This keeps the prefab's semantic default independent from the temporary drawing state.
 
 ## Phaser Platform Rendering
 

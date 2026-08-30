@@ -5,8 +5,8 @@ import type {
   SceneDesignerObjectUpdate
 } from "@scene-designer/designer";
 import {
-  behaviorAttributeId,
-  behaviorInstanceIdFromAttributeId,
+  prefabAttributeId,
+  prefabInstanceIdFromAttributeId,
   createTileMapCell,
   getScene,
   getTileSet,
@@ -19,8 +19,8 @@ import {
   type SceneArea,
   type SceneAreaDefaults,
   type SceneAreaVertex,
-  type SceneBehaviorAreaLikeAttribute,
-  type SceneBehaviorAttribute,
+  type ScenePrefabAreaLikeAttribute,
+  type ScenePrefabAttribute,
   type SceneDesignerCanvasConfig,
   type SceneDefinition,
   type SceneDesignerManifest,
@@ -221,12 +221,12 @@ type HitArea =
 type CanvasArea = {
   area: SceneArea;
   layer?: SceneLayer;
-  behaviorId?: string;
+  prefabId?: string;
   attributeId?: string;
 };
 
-type BehaviorCanvasArea = CanvasArea & {
-  behaviorId: string;
+type PrefabCanvasArea = CanvasArea & {
+  prefabId: string;
   attributeId: string;
 };
 
@@ -321,7 +321,7 @@ export class PhaserSceneDesignerCanvas {
 
   setSelection(selection: SceneSelection | undefined): void {
     this.selection = selection;
-    this.selectedVertexId = selection?.type === "vertex" || selection?.type === "behavior-vertex"
+    this.selectedVertexId = selection?.type === "vertex" || selection?.type === "prefab-vertex"
       ? selection.vertexId
       : this.selectedVertexId;
     this.drawOverlay();
@@ -506,8 +506,8 @@ export class PhaserSceneDesignerCanvas {
   private drawAreas(): void {
     this.areaGraphics.clear();
     if (!this.isOpen) return;
-    if (this.isBehaviorView()) {
-      this.behaviorAreaEntries().forEach((entry, index) => {
+    if (this.isPrefabView()) {
+      this.prefabAreaEntries().forEach((entry, index) => {
         if (!entry.area.visible || entry.area.vertices.length < 2) return;
         this.drawArea(entry.area, index, entry.area.locked);
       });
@@ -541,10 +541,10 @@ export class PhaserSceneDesignerCanvas {
   private drawOverlay(): void {
     this.overlay.clear();
     if (!this.isOpen) return;
-    if (this.isBehaviorView()) {
-      const selectedBehaviorArea = this.selectedBehaviorArea()?.area;
-      if (selectedBehaviorArea) {
-        this.drawAreaHandles(selectedBehaviorArea);
+    if (this.isPrefabView()) {
+      const selectedPrefabArea = this.selectedPrefabArea()?.area;
+      if (selectedPrefabArea) {
+        this.drawAreaHandles(selectedPrefabArea);
       }
       return;
     }
@@ -808,8 +808,8 @@ export class PhaserSceneDesignerCanvas {
 
     this.releaseDesignerToolbarFocus();
     const point = pointerPosition(pointer);
-    if (this.isBehaviorView()) {
-      this.onBehaviorPointerDown(point);
+    if (this.isPrefabView()) {
+      this.onPrefabPointerDown(point);
       return;
     }
 
@@ -955,7 +955,7 @@ export class PhaserSceneDesignerCanvas {
       return;
     }
 
-    if (this.isBehaviorView()) {
+    if (this.isPrefabView()) {
       this.hoverObjectId = undefined;
       this.drawOverlay();
       return;
@@ -989,7 +989,7 @@ export class PhaserSceneDesignerCanvas {
       return;
     }
 
-    if (this.isBehaviorView()) {
+    if (this.isPrefabView()) {
       this.insertVertexFromEdgeClick(point, pointer.event.detail, pointer.getDuration());
       return;
     }
@@ -1002,11 +1002,11 @@ export class PhaserSceneDesignerCanvas {
   private onBackspace(event: KeyboardEvent): void {
     if (!this.isOpen || isEditableTarget(event.target)) return;
 
-    if (this.selection?.type === "behavior-vertex") {
+    if (this.selection?.type === "prefab-vertex") {
       event.preventDefault();
       event.stopPropagation();
       this.options.designer.removeAreaVertex(
-        behaviorAttributeId(this.selection.behaviorId, this.selection.attributeId),
+        prefabAttributeId(this.selection.prefabId, this.selection.attributeId),
         this.selection.vertexId
       );
       return;
@@ -1047,7 +1047,7 @@ export class PhaserSceneDesignerCanvas {
   }
 
   private onKeyDown(event: KeyboardEvent): void {
-    if (!this.isOpen || this.isBehaviorView() || isEditableTarget(event.target)) return;
+    if (!this.isOpen || this.isPrefabView() || isEditableTarget(event.target)) return;
 
     const nudge = this.canvasConfig().keyboard.nudge;
     const deltas: Record<string, { dx: number; dy: number } | undefined> = {
@@ -1218,8 +1218,8 @@ export class PhaserSceneDesignerCanvas {
   }
 
   private areaForEdgeInsert(): SceneArea | undefined {
-    if (this.isBehaviorView()) {
-      return this.selectedBehaviorArea()?.area;
+    if (this.isPrefabView()) {
+      return this.selectedPrefabArea()?.area;
     }
 
     return this.selection?.type === "area"
@@ -1785,8 +1785,8 @@ export class PhaserSceneDesignerCanvas {
     return cellBoundsFromPoints(current, opposite);
   }
 
-  private onBehaviorPointerDown(point: Phaser.Math.Vector2): void {
-    const selected = this.selectedBehaviorArea();
+  private onPrefabPointerDown(point: Phaser.Math.Vector2): void {
+    const selected = this.selectedPrefabArea();
     if (selected && !selected.area.locked) {
       if (!selected.area.closed || this.mode === "area-draw") {
         this.handleAreaDrawClick(selected.area, point);
@@ -1803,8 +1803,8 @@ export class PhaserSceneDesignerCanvas {
           historyWritten: false
         });
         this.options.designer.select({
-          type: "behavior-vertex",
-          behaviorId: selected.behaviorId,
+          type: "prefab-vertex",
+          prefabId: selected.prefabId,
           attributeId: selected.attributeId,
           vertexId: areaHit.vertex.id
         });
@@ -1832,11 +1832,11 @@ export class PhaserSceneDesignerCanvas {
       }
     }
 
-    const hit = this.hitAnyBehaviorArea(point);
-    if (hit?.behaviorId && hit.attributeId) {
+    const hit = this.hitAnyPrefabArea(point);
+    if (hit?.prefabId && hit.attributeId) {
       this.options.designer.select({
-        type: "behavior-area",
-        behaviorId: hit.behaviorId,
+        type: "prefab-area",
+        prefabId: hit.prefabId,
         attributeId: hit.attributeId
       });
     }
@@ -1944,16 +1944,16 @@ export class PhaserSceneDesignerCanvas {
     });
   }
 
-  private selectedBehaviorArea(): BehaviorCanvasArea | undefined {
-    if (this.selection?.type === "behavior-area" || this.selection?.type === "behavior-vertex") {
-      return this.findBehaviorArea(this.selection.behaviorId, this.selection.attributeId);
+  private selectedPrefabArea(): PrefabCanvasArea | undefined {
+    if (this.selection?.type === "prefab-area" || this.selection?.type === "prefab-vertex") {
+      return this.findPrefabArea(this.selection.prefabId, this.selection.attributeId);
     }
 
     return undefined;
   }
 
-  private hitAnyBehaviorArea(point: Phaser.Math.Vector2): BehaviorCanvasArea | undefined {
-    const areas = this.behaviorAreaEntries();
+  private hitAnyPrefabArea(point: Phaser.Math.Vector2): PrefabCanvasArea | undefined {
+    const areas = this.prefabAreaEntries();
     for (let index = areas.length - 1; index >= 0; index -= 1) {
       const entry = areas[index];
       if (!entry.area.visible) continue;
@@ -1963,32 +1963,32 @@ export class PhaserSceneDesignerCanvas {
     return undefined;
   }
 
-  private behaviorAreaEntries(): BehaviorCanvasArea[] {
-    const behaviorId = this.options.designer.getSelectedBehaviorId();
-    const behavior = behaviorId ? this.manifest.behaviors?.[behaviorId] : undefined;
-    if (!behavior) return [];
+  private prefabAreaEntries(): PrefabCanvasArea[] {
+    const prefabId = this.options.designer.getSelectedPrefabId();
+    const prefab = prefabId ? this.manifest.prefabs?.[prefabId] : undefined;
+    if (!prefab) return [];
 
-    return behavior.attributes
+    return prefab.attributes
       .filter(isAreaLikeAttribute)
-      .map((attribute) => this.behaviorAreaEntry(behavior.id, attribute));
+      .map((attribute) => this.prefabAreaEntry(prefab.id, attribute));
   }
 
-  private findBehaviorArea(behaviorId: string, attributeId: string): BehaviorCanvasArea | undefined {
-    const behavior = this.manifest.behaviors?.[behaviorId];
-    const attribute = behavior?.attributes.find((candidate): candidate is SceneBehaviorAreaLikeAttribute => (
+  private findPrefabArea(prefabId: string, attributeId: string): PrefabCanvasArea | undefined {
+    const prefab = this.manifest.prefabs?.[prefabId];
+    const attribute = prefab?.attributes.find((candidate): candidate is ScenePrefabAreaLikeAttribute => (
       candidate.id === attributeId && isAreaLikeAttribute(candidate)
     ));
-    return behavior && attribute ? this.behaviorAreaEntry(behavior.id, attribute) : undefined;
+    return prefab && attribute ? this.prefabAreaEntry(prefab.id, attribute) : undefined;
   }
 
-  private behaviorAreaEntry(behaviorId: string, attribute: SceneBehaviorAreaLikeAttribute): BehaviorCanvasArea {
+  private prefabAreaEntry(prefabId: string, attribute: ScenePrefabAreaLikeAttribute): PrefabCanvasArea {
     const defaults = areaDefaultsForAttribute(attribute);
     return {
-      behaviorId,
+      prefabId,
       attributeId: attribute.id,
       area: {
         ...structuredClone(defaults),
-        id: behaviorAttributeId(behaviorId, attribute.id),
+        id: prefabAttributeId(prefabId, attribute.id),
         vertices: structuredClone(defaults.vertices)
       }
     };
@@ -2010,14 +2010,14 @@ export class PhaserSceneDesignerCanvas {
         .map((resolved) => resolved.object);
     }
 
-    if (this.selection.type !== "behavior") return [];
+    if (this.selection.type !== "prefab") return [];
 
     const instanceId = this.selection.instanceId;
-    const layer = this.findBehaviorLayer(instanceId);
+    const layer = this.findPrefabLayer(instanceId);
     if (!layer?.visible) return [];
 
     return sceneLayerObjects(this.manifest, layer)
-      .filter((object) => object.visible && behaviorInstanceIdFromAttributeId(object.id) === instanceId);
+      .filter((object) => object.visible && prefabInstanceIdFromAttributeId(object.id) === instanceId);
   }
 
   private selectedAreasForOverlay(): SceneArea[] {
@@ -2028,19 +2028,19 @@ export class PhaserSceneDesignerCanvas {
       return resolved?.layer.visible && resolved.area.visible ? [resolved.area] : [];
     }
 
-    if (this.selection.type !== "behavior") return [];
+    if (this.selection.type !== "prefab") return [];
 
     const instanceId = this.selection.instanceId;
-    const layer = this.findBehaviorLayer(instanceId);
+    const layer = this.findPrefabLayer(instanceId);
     if (!layer?.visible) return [];
 
     return sceneLayerAreas(this.manifest, layer)
-      .filter((area) => area.visible && behaviorInstanceIdFromAttributeId(area.id) === instanceId);
+      .filter((area) => area.visible && prefabInstanceIdFromAttributeId(area.id) === instanceId);
   }
 
-  private findBehaviorLayer(instanceId: string): SceneLayer | undefined {
+  private findPrefabLayer(instanceId: string): SceneLayer | undefined {
     return this.currentScene().layers.find((layer) => (
-      layer.behaviors?.some((instance) => instance.id === instanceId)
+      layer.prefabs?.some((instance) => instance.id === instanceId)
     ));
   }
 
@@ -2255,8 +2255,8 @@ export class PhaserSceneDesignerCanvas {
     return resolveCanvasConfig(this.manifest.designer?.canvas);
   }
 
-  private isBehaviorView(): boolean {
-    return this.options.designer.getOpenView() === "behaviors";
+  private isPrefabView(): boolean {
+    return this.options.designer.getOpenView() === "prefabs";
   }
 
   private objectSize(object: SceneObject): { width: number; height: number } {
@@ -2678,11 +2678,11 @@ function tileMapPaint(area: SceneArea): ScenePlatformTileMapPaint | undefined {
     : undefined;
 }
 
-function isAreaLikeAttribute(attribute: SceneBehaviorAttribute): attribute is SceneBehaviorAreaLikeAttribute {
+function isAreaLikeAttribute(attribute: ScenePrefabAttribute): attribute is ScenePrefabAreaLikeAttribute {
   return attribute.kind === "area" || attribute.kind === "platform";
 }
 
-function areaDefaultsForAttribute(attribute: SceneBehaviorAreaLikeAttribute): SceneAreaDefaults {
+function areaDefaultsForAttribute(attribute: ScenePrefabAreaLikeAttribute): SceneAreaDefaults {
   return attribute.kind === "platform" ? attribute.platform : attribute.area;
 }
 

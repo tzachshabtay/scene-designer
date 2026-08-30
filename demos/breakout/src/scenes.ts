@@ -2,7 +2,7 @@ import { defineSceneManifest } from "@scene-designer/core";
 
 export const scenes = defineSceneManifest(
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "scenes": {
     "level.one": {
       "id": "level.one",
@@ -17,10 +17,10 @@ export const scenes = defineSceneManifest(
           "locked": true,
           "objects": [],
           "areas": [],
-          "behaviors": [
+          "prefabs": [
             {
               "id": "bg-1",
-              "behaviorId": "background",
+              "prefabId": "background",
               "visible": true,
               "locked": true,
               "overrides": {
@@ -39,10 +39,10 @@ export const scenes = defineSceneManifest(
           "locked": false,
           "objects": [],
           "areas": [],
-          "behaviors": [
+          "prefabs": [
             {
               "id": "l1-b01",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -55,7 +55,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b02",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -68,7 +68,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b03",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -81,7 +81,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b04",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -94,7 +94,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b05",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -107,7 +107,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b06",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -120,7 +120,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b07",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -133,7 +133,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b08",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -146,7 +146,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b09",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -159,7 +159,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b10",
-              "behaviorId": "double-brick",
+              "prefabId": "double-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -171,7 +171,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b11",
-              "behaviorId": "double-brick",
+              "prefabId": "double-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -183,7 +183,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b12",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -196,7 +196,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b13",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -209,7 +209,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b14",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -222,7 +222,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b15",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -235,7 +235,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b16",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -248,7 +248,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-b17",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -268,10 +268,10 @@ export const scenes = defineSceneManifest(
           "locked": false,
           "objects": [],
           "areas": [],
-          "behaviors": [
+          "prefabs": [
             {
               "id": "l1-wall-center",
-              "behaviorId": "wall",
+              "prefabId": "wall",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -323,10 +323,10 @@ export const scenes = defineSceneManifest(
           "name": "Actors",
           "visible": true,
           "locked": false,
-          "behaviors": [
+          "prefabs": [
             {
               "id": "l1-paddle",
-              "behaviorId": "paddle",
+              "prefabId": "paddle",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -338,7 +338,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l1-ball",
-              "behaviorId": "ball",
+              "prefabId": "ball",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -359,10 +359,10 @@ export const scenes = defineSceneManifest(
           "locked": false,
           "objects": [],
           "areas": [],
-          "behaviors": [
+          "prefabs": [
             {
               "id": "l1-enemy-spawn",
-              "behaviorId": "spawn-area",
+              "prefabId": "spawn-area",
               "visible": true,
               "locked": false,
               "overrides": {}
@@ -388,10 +388,10 @@ export const scenes = defineSceneManifest(
           "locked": true,
           "objects": [],
           "areas": [],
-          "behaviors": [
+          "prefabs": [
             {
               "id": "bg-3",
-              "behaviorId": "background",
+              "prefabId": "background",
               "visible": true,
               "locked": true,
               "overrides": {
@@ -410,10 +410,10 @@ export const scenes = defineSceneManifest(
           "locked": false,
           "objects": [],
           "areas": [],
-          "behaviors": [
+          "prefabs": [
             {
               "id": "l3-b01",
-              "behaviorId": "double-brick",
+              "prefabId": "double-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -425,7 +425,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b02",
-              "behaviorId": "double-brick",
+              "prefabId": "double-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -437,7 +437,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b03",
-              "behaviorId": "double-brick",
+              "prefabId": "double-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -449,7 +449,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b04",
-              "behaviorId": "double-brick",
+              "prefabId": "double-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -461,7 +461,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b05",
-              "behaviorId": "double-brick",
+              "prefabId": "double-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -473,7 +473,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b06",
-              "behaviorId": "double-brick",
+              "prefabId": "double-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -485,7 +485,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b07",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -498,7 +498,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b08",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -511,7 +511,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b09",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -524,7 +524,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b10",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -537,7 +537,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b11",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -550,7 +550,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b12",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -563,7 +563,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b13",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -576,7 +576,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b14",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -589,7 +589,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b15",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -602,7 +602,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b16",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -615,7 +615,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b17",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -628,7 +628,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-b18",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -648,10 +648,10 @@ export const scenes = defineSceneManifest(
           "locked": false,
           "objects": [],
           "areas": [],
-          "behaviors": [
+          "prefabs": [
             {
               "id": "l3-wall-shield",
-              "behaviorId": "wall",
+              "prefabId": "wall",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -694,10 +694,10 @@ export const scenes = defineSceneManifest(
           "name": "Actors",
           "visible": true,
           "locked": false,
-          "behaviors": [
+          "prefabs": [
             {
               "id": "l3-paddle",
-              "behaviorId": "paddle",
+              "prefabId": "paddle",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -709,7 +709,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-ball",
-              "behaviorId": "ball",
+              "prefabId": "ball",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -730,10 +730,10 @@ export const scenes = defineSceneManifest(
           "locked": false,
           "objects": [],
           "areas": [],
-          "behaviors": [
+          "prefabs": [
             {
               "id": "l3-enemy-spawn-left",
-              "behaviorId": "spawn-area",
+              "prefabId": "spawn-area",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -774,7 +774,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l3-enemy-spawn-right",
-              "behaviorId": "spawn-area",
+              "prefabId": "spawn-area",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -834,10 +834,10 @@ export const scenes = defineSceneManifest(
           "locked": true,
           "objects": [],
           "areas": [],
-          "behaviors": [
+          "prefabs": [
             {
               "id": "bg-2",
-              "behaviorId": "background",
+              "prefabId": "background",
               "visible": true,
               "locked": true,
               "overrides": {
@@ -856,10 +856,10 @@ export const scenes = defineSceneManifest(
           "locked": false,
           "objects": [],
           "areas": [],
-          "behaviors": [
+          "prefabs": [
             {
               "id": "l2-b01",
-              "behaviorId": "double-brick",
+              "prefabId": "double-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -871,7 +871,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b02",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -884,7 +884,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b03",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -897,7 +897,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b04",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -910,7 +910,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b05",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -923,7 +923,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b06",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -936,7 +936,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b07",
-              "behaviorId": "double-brick",
+              "prefabId": "double-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -948,7 +948,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b08",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -961,7 +961,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b09",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -974,7 +974,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b10",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -987,7 +987,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b11",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -1000,7 +1000,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b12",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -1013,7 +1013,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b13",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -1026,7 +1026,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b14",
-              "behaviorId": "double-brick",
+              "prefabId": "double-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -1038,7 +1038,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b15",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -1051,7 +1051,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-b16",
-              "behaviorId": "single-brick",
+              "prefabId": "single-brick",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -1071,10 +1071,10 @@ export const scenes = defineSceneManifest(
           "locked": false,
           "objects": [],
           "areas": [],
-          "behaviors": [
+          "prefabs": [
             {
               "id": "l2-wall-left",
-              "behaviorId": "wall",
+              "prefabId": "wall",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -1113,7 +1113,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-wall-right",
-              "behaviorId": "wall",
+              "prefabId": "wall",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -1157,10 +1157,10 @@ export const scenes = defineSceneManifest(
           "name": "Actors",
           "visible": true,
           "locked": false,
-          "behaviors": [
+          "prefabs": [
             {
               "id": "l2-paddle",
-              "behaviorId": "paddle",
+              "prefabId": "paddle",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -1172,7 +1172,7 @@ export const scenes = defineSceneManifest(
             },
             {
               "id": "l2-ball",
-              "behaviorId": "ball",
+              "prefabId": "ball",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -1193,10 +1193,10 @@ export const scenes = defineSceneManifest(
           "locked": false,
           "objects": [],
           "areas": [],
-          "behaviors": [
+          "prefabs": [
             {
               "id": "l2-enemy-spawn",
-              "behaviorId": "spawn-area",
+              "prefabId": "spawn-area",
               "visible": true,
               "locked": false,
               "overrides": {
@@ -1258,10 +1258,10 @@ export const scenes = defineSceneManifest(
           "name": "Background",
           "visible": true,
           "locked": false,
-          "behaviors": [
+          "prefabs": [
             {
-              "id": "behavior-instance-mrhvgviv-yciimd",
-              "behaviorId": "background",
+              "id": "prefab-instance-mrhvgviv-yciimd",
+              "prefabId": "background",
               "name": "Background",
               "visible": true,
               "locked": false,
@@ -1276,10 +1276,10 @@ export const scenes = defineSceneManifest(
           "name": "Bricks",
           "visible": true,
           "locked": false,
-          "behaviors": [
+          "prefabs": [
             {
-              "id": "behavior-instance-mrhw4axb-6kzuzl",
-              "behaviorId": "double-brick",
+              "id": "prefab-instance-mrhw4axb-6kzuzl",
+              "prefabId": "double-brick",
               "name": "Double Brick",
               "visible": true,
               "locked": false,
@@ -1291,8 +1291,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw4axb-6kzuzl-copy",
-              "behaviorId": "double-brick",
+              "id": "prefab-instance-mrhw4axb-6kzuzl-copy",
+              "prefabId": "double-brick",
               "name": "Double Brick 2",
               "visible": true,
               "locked": false,
@@ -1304,8 +1304,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw4axb-6kzuzl-copy-copy",
-              "behaviorId": "double-brick",
+              "id": "prefab-instance-mrhw4axb-6kzuzl-copy-copy",
+              "prefabId": "double-brick",
               "name": "Double Brick 3",
               "visible": true,
               "locked": false,
@@ -1317,8 +1317,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk",
+              "prefabId": "single-brick",
               "name": "Single Brick",
               "visible": true,
               "locked": false,
@@ -1330,8 +1330,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 2",
               "visible": true,
               "locked": false,
@@ -1343,8 +1343,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 3",
               "visible": true,
               "locked": false,
@@ -1356,8 +1356,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-copy-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-copy-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 4",
               "visible": true,
               "locked": false,
@@ -1369,8 +1369,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2",
+              "prefabId": "single-brick",
               "name": "Single Brick 5",
               "visible": true,
               "locked": false,
@@ -1383,8 +1383,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 6",
               "visible": true,
               "locked": false,
@@ -1397,8 +1397,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 7",
               "visible": true,
               "locked": false,
@@ -1411,8 +1411,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 8",
               "visible": true,
               "locked": false,
@@ -1425,8 +1425,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-copy-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-copy-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 9",
               "visible": true,
               "locked": false,
@@ -1439,8 +1439,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-2",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-2",
+              "prefabId": "single-brick",
               "name": "Single Brick 10",
               "visible": true,
               "locked": false,
@@ -1453,8 +1453,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-2-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-2-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 11",
               "visible": true,
               "locked": false,
@@ -1467,8 +1467,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-2-copy-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-2-copy-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 12",
               "visible": true,
               "locked": false,
@@ -1481,8 +1481,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-3",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-3",
+              "prefabId": "single-brick",
               "name": "Single Brick 13",
               "visible": true,
               "locked": false,
@@ -1495,8 +1495,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-3-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-3-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 14",
               "visible": true,
               "locked": false,
@@ -1509,8 +1509,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-3-copy-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-3-copy-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 15",
               "visible": true,
               "locked": false,
@@ -1523,8 +1523,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-3-copy-copy-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-3-copy-copy-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 16",
               "visible": true,
               "locked": false,
@@ -1537,8 +1537,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-3-copy-copy-copy-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-3-copy-copy-copy-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 17",
               "visible": true,
               "locked": false,
@@ -1551,8 +1551,8 @@ export const scenes = defineSceneManifest(
               }
             },
             {
-              "id": "behavior-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-3-copy-copy-copy-copy-copy",
-              "behaviorId": "single-brick",
+              "id": "prefab-instance-mrhw78m1-j8fjdk-copy-2-copy-copy-3-copy-copy-copy-copy-copy",
+              "prefabId": "single-brick",
               "name": "Single Brick 18",
               "visible": true,
               "locked": false,
@@ -1573,10 +1573,10 @@ export const scenes = defineSceneManifest(
           "name": "Walls",
           "visible": false,
           "locked": false,
-          "behaviors": [
+          "prefabs": [
             {
-              "id": "behavior-instance-mrhw1gta-yi9cm0",
-              "behaviorId": "wall",
+              "id": "prefab-instance-mrhw1gta-yi9cm0",
+              "prefabId": "wall",
               "name": "Wall",
               "visible": true,
               "locked": false,
@@ -1654,13 +1654,13 @@ export const scenes = defineSceneManifest(
                     "mirrorX": true,
                     "mirrorY": false
                   },
-                  "id": "behavior-instance-mrhw1gta-yi9cm0::platform"
+                  "id": "prefab-instance-mrhw1gta-yi9cm0::platform"
                 }
               }
             },
             {
-              "id": "behavior-instance-mrhw314p-6ixuty",
-              "behaviorId": "wall",
+              "id": "prefab-instance-mrhw314p-6ixuty",
+              "prefabId": "wall",
               "name": "Wall 2",
               "visible": true,
               "locked": false,
@@ -1738,7 +1738,7 @@ export const scenes = defineSceneManifest(
                     "mirrorX": true,
                     "mirrorY": false
                   },
-                  "id": "behavior-instance-mrhw314p-6ixuty::platform"
+                  "id": "prefab-instance-mrhw314p-6ixuty::platform"
                 }
               }
             }
@@ -1751,18 +1751,18 @@ export const scenes = defineSceneManifest(
           "name": "Actors",
           "visible": true,
           "locked": false,
-          "behaviors": [
+          "prefabs": [
             {
-              "id": "behavior-instance-mrhwikn7-s8yobl",
-              "behaviorId": "ball",
+              "id": "prefab-instance-mrhwikn7-s8yobl",
+              "prefabId": "ball",
               "name": "Ball",
               "visible": true,
               "locked": false,
               "overrides": {}
             },
             {
-              "id": "behavior-instance-mrhwitur-wsdr4f",
-              "behaviorId": "paddle",
+              "id": "prefab-instance-mrhwitur-wsdr4f",
+              "prefabId": "paddle",
               "name": "Paddle",
               "visible": true,
               "locked": false,
@@ -1777,10 +1777,10 @@ export const scenes = defineSceneManifest(
           "name": "Spawn Areas",
           "visible": true,
           "locked": false,
-          "behaviors": [
+          "prefabs": [
             {
-              "id": "behavior-instance-mrhxb9r0-16rc62",
-              "behaviorId": "spawn-area",
+              "id": "prefab-instance-mrhxb9r0-16rc62",
+              "prefabId": "spawn-area",
               "name": "Spawn Area",
               "visible": true,
               "locked": false,
@@ -1793,7 +1793,7 @@ export const scenes = defineSceneManifest(
       ]
     }
   },
-  "behaviors": {
+  "prefabs": {
     "background": {
       "id": "background",
       "name": "Background",

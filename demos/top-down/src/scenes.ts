@@ -2,7 +2,7 @@ import { defineSceneManifest, type SceneDesignerManifest } from "@scene-designer
 
 export const scenes = defineSceneManifest(
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "designer": {
     "canvas": {
       "grid": {

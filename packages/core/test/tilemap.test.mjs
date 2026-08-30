@@ -85,7 +85,7 @@ function platform(id = "terrain") {
 
 function manifestWithAreas(areas) {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     tileSets: { forest: tileSet() },
     scenes: {
       world: {
@@ -113,20 +113,20 @@ test("direct platforms require a non-empty id", () => {
   );
 });
 
-test("resolved behavior tilemap overrides receive full cell validation", () => {
+test("resolved prefab tilemap overrides receive full cell validation", () => {
   const terrain = platform();
   const { id: _id, ...defaults } = terrain;
   const manifest = manifestWithAreas([]);
-  manifest.behaviors = {
+  manifest.prefabs = {
     room: {
       id: "room",
       name: "Room",
       attributes: [{ id: "terrain", name: "Terrain", kind: "platform", platform: defaults }]
     }
   };
-  manifest.scenes.world.layers[0].behaviors = [{
+  manifest.scenes.world.layers[0].prefabs = [{
     id: "room-1",
-    behaviorId: "room",
+    prefabId: "room",
     visible: true,
     locked: false,
     overrides: {

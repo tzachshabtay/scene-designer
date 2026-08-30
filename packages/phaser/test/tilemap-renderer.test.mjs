@@ -297,7 +297,7 @@ test("sync uses a replacement manifest and redraws its mask only for geometry ch
 
 function manifest() {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     tileSets: {
       forest: {
         id: "forest",
