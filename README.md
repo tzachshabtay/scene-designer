@@ -9,6 +9,13 @@ In-game scene design tooling for TypeScript 2D games. The project mirrors the `a
 
 The scene manifest is JSON-first. A scene contains layers, each layer contains prefab instances, objects, areas, and platforms. Objects and platforms reference graphic assets from an `@ai-game-assets/core` manifest. Tile maps reference first-class AI `tileset` assets through an engine-neutral semantic tile catalog.
 
+## Links
+
+- [Live demo hub](https://tzachshabtay.github.io/scene-designer/)
+- [Woodland Quest demo](https://tzachshabtay.github.io/scene-designer/top-down/)
+- [Breakout demo](https://tzachshabtay.github.io/scene-designer/breakout/)
+- npm: [`@scene-designer/core`](https://www.npmjs.com/package/@scene-designer/core), [`@scene-designer/designer`](https://www.npmjs.com/package/@scene-designer/designer), [`@scene-designer/phaser`](https://www.npmjs.com/package/@scene-designer/phaser), and [`@scene-designer/dev`](https://www.npmjs.com/package/@scene-designer/dev)
+
 ## Installation
 
 Install the engine-neutral manifest and designer packages:
@@ -87,7 +94,7 @@ When a scene's world is larger than the game viewport, the Phaser designer shows
 
 ## Demo
 
-The Breakout demo lives in `demos/breakout`. The tile-map demo lives in `demos/top-down` and includes a camera-sized forest world, animated water, two enterable house scenes, semantic collision/portals/pickups, the tileset animation mixer, and the large-world minimap.
+The [Breakout demo](https://tzachshabtay.github.io/scene-designer/breakout/) lives in `demos/breakout`. The [Woodland Quest tile-map demo](https://tzachshabtay.github.io/scene-designer/top-down/) lives in `demos/top-down` and includes a camera-sized forest world, animated water, two enterable house scenes, semantic collision/portals/pickups, the tileset animation mixer, and the large-world minimap.
 
 ```bash
 npm install

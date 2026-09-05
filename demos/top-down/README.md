@@ -2,6 +2,8 @@
 
 A compact top-down adventure used to exercise Scene Designer tile maps. The forest is 1600×1216 pixels—larger than the 960×640 viewport—and connects to two independently editable cottage scenes.
 
+[Play Woodland Quest online](https://tzachshabtay.github.io/scene-designer/top-down/), or visit the [Scene Designer demo hub](https://tzachshabtay.github.io/scene-designer/). The published library packages are linked from the [Scene Designer documentation](https://github.com/tzachshabtay/scene-designer#readme).
+
 ## Run
 
 From the repository root, start the live asset/scene servers and Vite in separate terminals:

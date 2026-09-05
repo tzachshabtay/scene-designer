@@ -6,4 +6,8 @@ Engine-neutral in-game DOM editor for [Scene Designer](https://github.com/tzachs
 npm install @scene-designer/designer @ai-game-assets/core
 ```
 
-See the [Scene Designer repository](https://github.com/tzachshabtay/scene-designer#readme) for documentation and demos.
+## Links
+
+- [Live demos](https://tzachshabtay.github.io/scene-designer/)
+- [`@scene-designer/designer` on npm](https://www.npmjs.com/package/@scene-designer/designer)
+- [Documentation and source](https://github.com/tzachshabtay/scene-designer#readme)

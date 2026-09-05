@@ -6,4 +6,8 @@ Phaser runtime, renderer, canvas editor, and minimap integration for [Scene Desi
 npm install @scene-designer/phaser @ai-game-assets/core @ai-game-assets/phaser phaser
 ```
 
-See the [Scene Designer repository](https://github.com/tzachshabtay/scene-designer#readme) for documentation and demos.
+## Links
+
+- [Live demos](https://tzachshabtay.github.io/scene-designer/)
+- [`@scene-designer/phaser` on npm](https://www.npmjs.com/package/@scene-designer/phaser)
+- [Documentation and source](https://github.com/tzachshabtay/scene-designer#readme)

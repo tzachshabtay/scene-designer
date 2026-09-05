@@ -6,4 +6,8 @@ Engine-neutral scene manifest types, validation, factories, and lookup helpers f
 npm install @scene-designer/core @ai-game-assets/core
 ```
 
-See the [Scene Designer repository](https://github.com/tzachshabtay/scene-designer#readme) for documentation and demos.
+## Links
+
+- [Live demos](https://tzachshabtay.github.io/scene-designer/)
+- [`@scene-designer/core` on npm](https://www.npmjs.com/package/@scene-designer/core)
+- [Documentation and source](https://github.com/tzachshabtay/scene-designer#readme)
