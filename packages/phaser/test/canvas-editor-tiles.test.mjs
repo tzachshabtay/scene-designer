@@ -270,3 +270,39 @@ test("tile selection handles remain actionable and locked upper tiles block lowe
     canvas.destroy();
   }
 });
+
+
+test("a selected single-object prefab drags its displayed body and respects locks", () => {
+  const object = { tag: "actor", assetId: "actor", x: 200, y: 200, scaleX: 2,
+    scaleY: 2, rotation: 0, anchorX: .5, anchorY: 0, visible: true, locked: false };
+  const instance = { id: "mara", prefabId: "character", visible: true, locked: false, overrides: {} };
+  const layer = { id: "actors", name: "Actors", visible: true, locked: false, objects: [], areas: [], prefabs: [instance] };
+  const manifest = { schemaVersion: 2,
+    prefabs: { character: { id: "character", name: "Character", attributes: [{ id: "sprite", kind: "object", object }] } },
+    scenes: { pub: { id: "pub", name: "Pub", width: 960, height: 540, layers: [layer] } } };
+  const updates = [];
+  const canvas = Object.create(PhaserSceneDesignerCanvas.prototype);
+  Object.assign(canvas, { isOpen: true, mode: "select", manifest,
+    selection: { type: "prefab", sceneId: "pub", layerId: "actors", instanceId: "mara" },
+    options: { scene: { game: { canvas: { ownerDocument: globalThis.document } } },
+      aiAssets: { assets: { actor: { dimensions: { width: 24, height: 32 } } } },
+      designer: { root: { style: {} }, getSceneId: () => "pub", getOpenView: () => "scenes",
+        updateObject: (...args) => updates.push(args) } } });
+  canvas.onPointerDown({ worldX: 200, worldY: 168 });
+  assert.equal(canvas.drag.type, "object");
+  assert.equal(canvas.drag.handle, "move");
+  canvas.applyDrag({ x: 240, y: 183 });
+  canvas.applyDrag({ x: 250, y: 188 });
+  assert.deepEqual(updates, [
+    ["mara::sprite", { x: 240, y: 215 }, { history: true }],
+    ["mara::sprite", { x: 250, y: 220 }, { history: false }]
+  ]);
+  for (const locked of [instance, layer]) {
+    canvas.drag = undefined;
+    locked.locked = true;
+    canvas.onPointerDown({ worldX: 200, worldY: 168 });
+    assert.equal(canvas.drag.type, "marquee", "locked prefab/layer must not start an object drag");
+    locked.locked = false;
+  }
+  canvas.releaseWindowDrag();
+});

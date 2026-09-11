@@ -881,8 +881,11 @@ export class PhaserSceneDesignerCanvas {
       return;
     }
 
-    const selectedHit = this.selection?.type === "object"
-      ? this.hitObject(point, this.findObject(this.selection.objectId)?.object)
+    // Prefab selections draw the same object handles. Hit-test that same set so a
+    // single-object prefab can be dragged without first selecting its attribute.
+    const selectedObjects = this.editableSelectedObjects();
+    const selectedHit = selectedObjects.length === 1
+      ? this.hitObject(point, selectedObjects[0])
       : undefined;
     if (selectedHit && !selectedHit.layer.locked && !selectedHit.object.locked) {
       this.beginDrag({
