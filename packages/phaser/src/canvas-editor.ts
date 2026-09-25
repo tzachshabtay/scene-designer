@@ -45,6 +45,7 @@ import {
   type ObjectScaleHandle
 } from "./object-editing.js";
 import { applyObjectTransform } from "./runtime.js";
+import { SceneEditorVisibility } from "./editor-visibility.js";
 import {
   moveTileCellsWithinArea,
   nearestTileSelectionHandle,
@@ -66,6 +67,7 @@ export type PhaserSceneDesignerCanvasOptions = {
   aiRuntime: SceneDesignerAiRuntime;
   renderSceneObjects?: boolean;
   renderSceneTileMaps?: boolean;
+  getSceneObject?(objectId: string, sceneId: string): Phaser.GameObjects.GameObject | undefined;
   objectDepth?: number;
   tileMapDepth?: number;
   areaDepth?: number;
@@ -245,6 +247,7 @@ export class PhaserSceneDesignerCanvas {
   private readonly overlay: Phaser.GameObjects.Graphics;
   private readonly releaseKeyboardCapture: () => void;
   private isOpen = false;
+  private readonly gameVisibility?: SceneEditorVisibility;
   private hoverObjectId: string | undefined;
   private selectedVertexId: string | undefined;
   private drag: DragState | undefined;
@@ -295,6 +298,7 @@ export class PhaserSceneDesignerCanvas {
   };
 
   constructor(private readonly options: PhaserSceneDesignerCanvasOptions) {
+    if (options.getSceneObject) this.gameVisibility = new SceneEditorVisibility(options.scene, options.getSceneObject);
     this.manifest = options.manifest;
     this.mode = options.designer.getMode();
     this.selection = options.designer.getSelection();
@@ -334,6 +338,8 @@ export class PhaserSceneDesignerCanvas {
 
   setOpen(isOpen: boolean): void {
     this.isOpen = isOpen;
+    this.syncObjects();
+    this.syncTileMaps();
     this.areaGraphics.setVisible(isOpen);
     this.overlay.setVisible(isOpen);
     if (!isOpen) {
@@ -352,6 +358,7 @@ export class PhaserSceneDesignerCanvas {
   }
 
   destroy(): void {
+    this.gameVisibility?.destroy();
     this.options.scene.input.off("pointerdown", this.onPointerDown, this);
     this.options.scene.input.off("pointermove", this.onPointerMove, this);
     this.options.scene.input.off("pointerup", this.onPointerUp, this);
@@ -381,6 +388,9 @@ export class PhaserSceneDesignerCanvas {
   }
 
   private syncObjects(): void {
+    const scene = this.currentScene();
+    this.gameVisibility?.sync(scene.id, this.isOpen, scene.layers.flatMap(layer =>
+      sceneLayerObjects(this.manifest, layer).map(object => ({ id: object.id, visible: layer.visible && object.visible }))));
     if (this.options.renderSceneObjects === false) {
       for (const sprite of this.objects.values()) {
         sprite.destroy();
@@ -390,7 +400,6 @@ export class PhaserSceneDesignerCanvas {
       return;
     }
 
-    const scene = this.currentScene();
     const needed = new Set<string>();
     const baseDepth = this.options.objectDepth ?? 1000;
 
@@ -408,9 +417,9 @@ export class PhaserSceneDesignerCanvas {
         this.syncObjectTextureBinding(object, sprite);
 
         applyObjectTransform(sprite, object);
-        sprite.setVisible(layer.visible && object.visible);
+        sprite.setVisible(!this.isOpen || layer.visible && object.visible);
         sprite.setDepth(baseDepth + layerIndex * 100 + objectIndex);
-        sprite.setAlpha(layer.locked || object.locked ? 0.58 : 1);
+        sprite.setAlpha(this.isOpen && (layer.locked || object.locked) ? 0.58 : 1);
       });
     });
 
@@ -442,10 +451,10 @@ export class PhaserSceneDesignerCanvas {
       const nextTileMaps: CreatedSceneTileMap[] = [];
       const baseDepth = this.options.tileMapDepth ?? 0;
       this.currentScene().layers.forEach((layer, layerIndex) => {
-        if (!layer.visible) return;
+        if (this.isOpen && !layer.visible) return;
         sceneLayerPlatforms(this.manifest, layer).forEach((platform, platformIndex) => {
           if (
-            !platform.visible
+            (this.isOpen && !platform.visible)
             || platform.paint.mode !== "tilemap"
             || !platform.closed
             || platform.vertices.length < 3

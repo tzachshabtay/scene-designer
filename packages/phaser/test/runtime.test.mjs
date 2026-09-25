@@ -61,6 +61,24 @@ test("scene objects accept live transforms, follow previews, and release texture
   assert.equal(destroyedBindings, 1);
 });
 
+test("editor eye and lock flags do not filter runtime objects or override game visibility", () => {
+  const definition = sceneDefinition();
+  const layer = definition.layers[0];
+  layer.visible = false;
+  layer.locked = true;
+  const object = layer.objects[0];
+  object.visible = false;
+  object.locked = true;
+  const runtime = { key: id => id, bindTexture: () => ({ destroy() {} }) };
+  const [sprite] = createSceneObjects(fakeScene(), definition, runtime);
+  assert.ok(sprite, "hidden and locked editor objects still exist in the game");
+  assert.equal(sprite.visible, true);
+  sprite.setVisible(false);
+  applyObjectTransform(sprite, { ...object, visible: true });
+  assert.equal(sprite.visible, false, "game-controlled visibility is preserved");
+  assert.deepEqual(createSceneObjects(fakeScene(), definition, runtime, { objectFilter: () => false }), []);
+});
+
 function sceneDefinition() {
   return {
     id: "world",
@@ -104,6 +122,7 @@ function fakeScene() {
           x,
           y,
           texture,
+          visible: true,
           once(event, listener) {
             assert.equal(event, "destroy");
             destroyListener = listener;

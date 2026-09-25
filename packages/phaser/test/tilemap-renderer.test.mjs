@@ -144,7 +144,7 @@ test("sync diffs cells in place and refreshes transforms, metadata, and resource
       angle: 90,
       flipX: true,
       flipY: false,
-      visible: false,
+      visible: true,
       displayWidth: 16,
       displayHeight: 16
     }
@@ -154,7 +154,7 @@ test("sync diffs cells in place and refreshes transforms, metadata, and resource
   assert.strictEqual(originalGrass.sceneDesignerTileCell, nextPlatform.paint.cells[0]);
   assert.equal(originalGrass.getData("sceneDesignerTileMapIndex"), 4);
   assert.equal(scene.testLayer.depth, 17);
-  assert.equal(scene.testLayer.visible, false);
+  assert.equal(scene.testLayer.visible, true, "editor visibility must not hide gameplay tilemaps");
 
   assert.equal(tracked.bindings.length, 4);
   assert.deepEqual(tracked.bindings.map(({ destroyed }) => destroyed), [1, 1, 0, 0]);

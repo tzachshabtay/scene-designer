@@ -148,10 +148,8 @@ export function createSceneObjects(
   const manifest = options.manifest ?? { schemaVersion: 2, scenes: { [scene.id]: scene } } satisfies SceneDesignerManifest;
 
   scene.layers.forEach((layer, layerIndex) => {
-    if (!layer.visible) return;
-
     sceneLayerObjects(manifest, layer).forEach((object, objectIndex) => {
-      if (!object.visible || options.objectFilter?.(object) === false) return;
+      if (options.objectFilter?.(object) === false) return;
 
       const sprite = phaserScene.add.sprite(object.x, object.y, aiRuntime.key(object.assetId)) as CreatedSceneObject;
       const textureBinding = aiRuntime.bindTexture(sprite, object.assetId, {
@@ -184,12 +182,9 @@ export function createSceneTileMaps(
 
   try {
     scene.layers.forEach((layer, layerIndex) => {
-      if (!layer.visible) return;
-
       sceneLayerPlatforms(manifest, layer).forEach((platform, platformIndex) => {
         if (
-          !platform.visible
-          || !isSceneTileMapPlatform(platform)
+          !isSceneTileMapPlatform(platform)
           || options.tileMapFilter?.(platform) === false
         ) {
           return;
@@ -220,5 +215,4 @@ export function applyObjectTransform(
   sprite.setOrigin(object.anchorX, 1 - object.anchorY);
   sprite.setScale(object.scaleX, object.scaleY);
   sprite.setAngle(object.rotation);
-  sprite.setVisible(object.visible);
 }

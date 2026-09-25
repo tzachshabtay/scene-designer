@@ -29,6 +29,8 @@ export type PhaserSceneDesignerOptions = Omit<SceneDesignerOptions, "manifest" |
   baseUrl?: string;
   renderSceneObjects?: boolean;
   renderSceneTileMaps?: boolean;
+  /** Live game objects to hide visually while editing, without changing gameplay state. */
+  getSceneObject?(objectId: string, sceneId: string): Phaser.GameObjects.GameObject | undefined;
   objectDepth?: number;
   tileMapDepth?: number;
   areaDepth?: number;
@@ -89,6 +91,7 @@ export function installPhaserSceneDesigner(
     aiRuntime,
     renderSceneObjects: options.renderSceneObjects,
     renderSceneTileMaps: options.renderSceneTileMaps,
+    getSceneObject: options.getSceneObject,
     objectDepth: options.objectDepth,
     tileMapDepth: options.tileMapDepth,
     areaDepth: options.areaDepth

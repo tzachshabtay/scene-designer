@@ -81,7 +81,6 @@ export class SceneTileMapRenderer {
     const maskGraphics = this.scene.make.graphics({}, false);
     drawPlatformMask(maskGraphics, platform);
     const layer = this.scene.add.layer();
-    layer.setVisible(platform.visible);
     if (options.depth !== undefined) {
       layer.setDepth(options.depth);
     }
@@ -141,7 +140,6 @@ export class SceneTileMapRenderer {
         if (nextOptions.index !== undefined) {
           currentIndex = nextOptions.index;
         }
-        layer.setVisible(nextPlatform.visible);
         const nextContentSignature = tileMapContentSignature(this.manifest, nextPlatform, currentIndex);
         if (nextContentSignature === currentContentSignature) {
           currentPlatform = nextPlatform;
@@ -352,7 +350,6 @@ function syncTileSprite(
   );
   resources.sprite.setAngle(rotation);
   resources.sprite.setFlip(Boolean(cell.flipX), Boolean(cell.flipY));
-  resources.sprite.setVisible(platform.visible);
   applyTileMetadata(resources.sprite, platform, tileSet, tile, cell);
   resources.sprite.setData("sceneDesignerTileMapIndex", tileMapIndex);
 }
@@ -474,7 +471,6 @@ function tileMapContentSignature(
   index: number
 ): string {
   return JSON.stringify({
-    visible: platform.visible,
     paint: platform.paint,
     tileSets: referencedTileSets(manifest, platform),
     index

@@ -74,7 +74,6 @@ export class ScenePlatformRenderer {
     image.setData("scenePlatform", platform);
     image.setData("sceneDesignerPlatformId", platform.id);
     image.setOrigin(0.5, 0.5);
-    image.setVisible(platform.visible);
     if (options.depth !== undefined) {
       image.setDepth(options.depth);
     }

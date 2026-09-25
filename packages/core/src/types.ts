@@ -110,7 +110,9 @@ export type SceneDefinition = {
 export type SceneLayer = {
   id: string;
   name: string;
+  /** Editor visibility only; does not enable or disable this item in the game. */
   visible: boolean;
+  /** Prevents editing only; does not change gameplay. */
   locked: boolean;
   prefabs?: ScenePrefabInstance[];
   objects: SceneObject[];
@@ -121,7 +123,9 @@ export type ScenePrefabInstance = {
   id: string;
   prefabId: string;
   name?: string;
+  /** Editor visibility only; does not enable or disable this item in the game. */
   visible: boolean;
+  /** Prevents editing only; does not change gameplay. */
   locked: boolean;
   overrides?: Record<string, ScenePrefabAttributeOverride>;
 };
@@ -147,7 +151,9 @@ export type SceneObject = {
   rotation: number;
   anchorX: number;
   anchorY: number;
+  /** Editor visibility only; does not enable or disable this item in the game. */
   visible: boolean;
+  /** Prevents editing only; does not change gameplay. */
   locked: boolean;
 };
 
@@ -156,7 +162,9 @@ export type SceneObjectDefaults = Omit<SceneObject, "id">;
 export type SceneArea = {
   id: string;
   tag: string;
+  /** Editor visibility only; does not enable or disable this item in the game. */
   visible: boolean;
+  /** Prevents editing only; does not change gameplay. */
   locked: boolean;
   closed: boolean;
   vertices: SceneAreaVertex[];
