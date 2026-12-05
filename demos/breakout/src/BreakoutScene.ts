@@ -595,6 +595,7 @@ export class BreakoutScene extends Phaser.Scene {
   }
 
   private showOutcomeSequence(label: string, victory: boolean): void {
+    window.dispatchEvent(new CustomEvent("arcade:feature", {detail: victory ? "Game won" : "Game over"}));
     this.clearLevelIntro();
     this.clearOutcomeSequence();
     this.terminalSequenceActive = true;
@@ -988,6 +989,7 @@ export class BreakoutScene extends Phaser.Scene {
   }
 
   private applyPowerUp(type: PowerUpType): void {
+    window.dispatchEvent(new CustomEvent("arcade:feature", {detail: "Power-up collected"}));
     switch (type) {
       case "life":
         this.lives = Math.min(initialLives, this.lives + 1);
@@ -1553,6 +1555,7 @@ export class BreakoutScene extends Phaser.Scene {
   }
 
   private startNewGame(): void {
+    window.dispatchEvent(new CustomEvent("arcade:feature", {detail: "Game started"}));
     this.hideGameMenu();
     this.clearOutcomeSequence();
     this.gameStarted = true;
@@ -1806,6 +1809,7 @@ export class BreakoutScene extends Phaser.Scene {
     if (hasActiveBricks) return;
 
     this.levelAdvanceScheduled = true;
+    window.dispatchEvent(new CustomEvent("arcade:feature", {detail: "Level cleared"}));
     this.playSfx(levelSfxAssetId);
     const levelIds = this.levelIds();
     if (!levelIds.length) return;
